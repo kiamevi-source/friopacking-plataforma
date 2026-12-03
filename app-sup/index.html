@@ -9208,7 +9208,7 @@ async function qaUploadPhoto(taskId) {
   const url = SB_URL + '/storage/v1/object/avance-fotos/' + path;
   const resp = await fetch(url, {
     method: 'POST',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': f.type, 'x-upsert':'true' },
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': f.type },
     body: f
   });
   if (!resp.ok) throw new Error('Upload fallido: ' + resp.status);
@@ -11536,7 +11536,7 @@ async function subirFotosReporte(files, frente) {
         const token = localStorage.getItem('sb_token');
         const res = await fetch(`${SB_URL}/storage/v1/object/reporte-fotos/${path}`, {
           method:'POST',
-          headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+(token||SB_KEY), 'Content-Type': c.type||'application/octet-stream', 'x-upsert':'true' },
+          headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+(token||SB_KEY), 'Content-Type': c.type||'application/octet-stream' },
           body: c.blob
         });
         if (!res.ok) throw new Error(await res.text());
@@ -16399,7 +16399,7 @@ async function subirFirma() {
   const token = localStorage.getItem('sb_token');
   const res = await fetch(`${SB_URL}/storage/v1/object/reporte-fotos/${path}`, {
     method:'POST',
-    headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+(token||SB_KEY), 'Content-Type':'image/png', 'x-upsert':'true' },
+    headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+(token||SB_KEY), 'Content-Type':'image/png' },
     body: blob
   });
   if (!res.ok) return null;
@@ -16787,10 +16787,11 @@ async function _flushFirmas(){
       const token = localStorage.getItem('sb_token');
       const res = await fetch(`${SB_URL}/storage/v1/object/reporte-fotos/${path}`, {
         method:'POST',
-        headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+(token||SB_KEY), 'Content-Type':'image/png', 'x-upsert':'true' },
+        headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+(token||SB_KEY), 'Content-Type':'image/png' },
         body: f.blob
       });
-      if(!res.ok) continue;
+      // Sin x-upsert (el bucket solo permite insertar). 409 = ya estaba subida en un intento anterior.
+      if(!res.ok && res.status!==409 && !/Duplicate|already exists/i.test(await res.text())) continue;
       const url = `${SB_URL}/storage/v1/object/public/reporte-fotos/${path}`;
       try{
         const rec = JSON.parse(localStorage.getItem(f.id) || 'null');
@@ -16839,10 +16840,11 @@ async function _uploadFotoBlob(rec){
   const token = localStorage.getItem('sb_token');
   const res = await fetch(`${SB_URL}/storage/v1/object/reporte-fotos/${path}`, {
     method:'POST',
-    headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+(token||SB_KEY), 'Content-Type': rec.tipo||'application/octet-stream', 'x-upsert':'true' },
+    headers:{ 'apikey':SB_KEY, 'Authorization':'Bearer '+(token||SB_KEY), 'Content-Type': rec.tipo||'application/octet-stream' },
     body: rec.blob
   });
-  if (!res.ok) throw new Error(await res.text());
+  // Sin x-upsert (el bucket solo permite insertar). Si la foto ya subió en un intento anterior, vale.
+  if (!res.ok){ const tx = await res.text(); if (res.status!==409 && !/Duplicate|already exists/i.test(tx)) throw new Error(tx); }
   return `${SB_URL}/storage/v1/object/public/reporte-fotos/${path}`;
 }
 

@@ -369,6 +369,9 @@ La instancia Contratas no tiene tareas programadas: se conecta en vivo a PMO.
   porcentaje, así que sirve en cualquier pantalla. GOTCHA: la subida NO puede
   llevar la cabecera `x-upsert`; el bucket solo tiene política de INSERT para
   `anon`, y el upsert exige UPDATE y SELECT. Cada plano sube con nombre único.
+  Lo mismo vale para `reporte-fotos` (fotos y firma del reporte diario) y
+  `avance-fotos`: llevaban `x-upsert` y por eso ninguna foto subía desde julio;
+  se quitó el 3-dic-2026. En los reintentos, «Duplicate» cuenta como subida.
 - **De la obra al negocio.** Cuando el supervisor marca una observación «fuera
   de alcance», la app-sup crea un **adicional** en PMO (`adicionales`) para que
   Comercial lo cotice; si la marca es «requiere cotización», crea un
