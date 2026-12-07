@@ -3603,6 +3603,22 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2b-fuera{display:block;width:100%;border:1.5px dashed #F5A524;border-radius:16px;background:rgba(245,165,36,.12);color:#F5A524;font-family:inherit;font-size:14.5px;font-weight:800;padding:13px 16px;cursor:pointer;margin:6px 0 2px;}
 .rd2b-dn.fuera{background:rgba(245,165,36,.16);border-color:#F5A524;}
 .rd2b-dn.fuera strong{color:#F5A524;}
+.rd2b-at{display:flex;align-items:center;gap:8px;background:#E5484D;color:#fff;border-radius:16px;padding:10px 10px 10px 14px;margin-bottom:8px;}
+.rd2b-at > button:first-child{flex:1;min-width:0;text-align:left;border:none;background:none;color:#fff;font-family:inherit;cursor:pointer;padding:0;}
+.rd2b-at b{display:block;font-size:15px;line-height:1.25;}
+.rd2b-at small{font-size:12px;font-weight:600;opacity:.95;}
+.rd2b-at .rp{flex:none;border:none;border-radius:12px;background:#fff;color:#E5484D;font-family:inherit;font-size:13.5px;font-weight:800;padding:11px 12px;cursor:pointer;}
+.rd2b-lbl.rojo{color:#FF8A8E;opacity:1;}
+.rd2rp-l{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#44507A;margin:14px 0 8px;}
+.rd2rp-c{display:flex;flex-wrap:wrap;gap:6px;}
+.rd2rp-c button{border:none;border-radius:14px;background:#EAF9FF;color:#102267;font-family:inherit;font-size:14px;font-weight:700;padding:11px 13px;cursor:pointer;}
+.rd2rp-c button.on{background:#102267;color:#fff;}
+.rd2rp-go{display:block;width:100%;margin-top:16px;border:none;border-radius:16px;background:#39C1AD;color:#102267;font-family:inherit;font-size:16px;font-weight:800;padding:15px;cursor:pointer;}
+.rd2rp-go.no{background:#E3E8F2;color:#8A93AD;}
+.rd2-falta{background:#E5484D;color:#fff;border-radius:18px;padding:12px 14px;margin:0 0 16px;}
+.rd2-falta b{display:block;font-size:14.5px;margin-bottom:8px;}
+.rd2-falta button{display:block;width:100%;text-align:left;border:none;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:10px 12px;margin-top:6px;cursor:pointer;}
+.rd2-listo{background:#39C1AD;color:#102267;border-radius:18px;padding:12px 14px;margin:0 0 16px;font-size:14.5px;font-weight:800;}
 .rd2p-row.fuera{border-left-color:#F5A524;}
 .rd2b-mas{border:none;background:none;color:#9CCBF2;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:0;margin-top:10px;}
 .rd2b-ov{position:fixed;inset:0;z-index:99990;background:rgba(6,12,40,.62);display:flex;align-items:flex-end;justify-content:center;}
@@ -5233,7 +5249,7 @@ function rd2Refresh(){
     const tar = (typeof rd2AvItems === 'function' ? rd2AvItems().filter(x => rd2AvRep(x.h)).length : 0);
     const fot = (rdFotos || []).length;
     const b = (paso, n, txt) => `<button type="button" class="${n ? 'ok' : 'no'}" onclick="rd2Go('${paso}')"><b>${n}</b><small>${txt}${n ? ' ✓' : ' · falta'}</small></button>`;
-    const h = `<div class="rd2b-big"><small>Revisa y envía</small><h2 style="font-size:28px">Tu día en resumen</h2></div><div class="rd2r">${b('gente', per, 'personas')}${b('avance', tar, 'tareas')}${b('fotos', fot, 'fotos')}</div><div class="rd2b-lbl">Evaluación del día</div>`;
+    const h = `<div class="rd2b-big"><small>Revisa y envía</small><h2 style="font-size:28px">Tu día en resumen</h2></div><div class="rd2r">${b('gente', per, 'personas')}${b('avance', tar, 'tareas')}${b('fotos', fot, 'fotos')}</div>${(() => { const F = rd2Faltantes().filter(x => x.paso !== 'cierre'); return F.length ? `<div class="rd2-falta"><b>Falta para poder enviar</b>${F.map(x => `<button type="button" onclick="rd2Go('${x.paso}')">${x.txt} →</button>`).join('')}</div>` : ''; })()}<div class="rd2b-lbl">Evaluación del día${typeof rdEvalCompleta === 'function' && !rdEvalCompleta() ? ' · obligatoria' : ' ✓'}</div>`;
     if (rs.dataset.h !== h){ rs.dataset.h = h; rs.innerHTML = h; }
   }
   const T = RD2_TXT[_rd2Paso];
@@ -10963,9 +10979,67 @@ function rd2AvPlan(){
     const dom = new Date(P.semana + 'T12:00:00'); dom.setDate(dom.getDate() + 6);
     if (hoy < P.semana || hoy > _rd2Iso(dom)) return null;
     const idx = {}; rdHitos.forEach((h, i) => { if (h.id) idx[h.id] = i; });
-    const filas = P.filas.filter(f => !f.fuera_de_plan && idx[f.tarea_id] != null).map(f => ({ f, i:idx[f.tarea_id], h:rdHitos[idx[f.tarea_id]], hoy:f.inicio <= hoy && hoy <= f.fin }));
+    const filas = P.filas.map((f, k) => ({ f, k })).filter(({ f }) => !f.fuera_de_plan && idx[f.tarea_id] != null).map(({ f, k }) => {
+      const h = rdHitos[idx[f.tarea_id]], real = rd2PlanReal(f, h), ok = rd2PlanCumplida(f, h);
+      return { f, k, i:idx[f.tarea_id], h, real, ok, atras:f.fin < hoy && !ok, hoy:f.inicio <= hoy && hoy <= f.fin };
+    });
     return filas.length ? { filas, ids:new Set(filas.map(x => x.f.tarea_id)), hoy } : null;
   } catch(e){ return null; }
+}
+// 2.0 · Hito 5 · Lo hecho en la semana = acumulado de la tarea − lo que llevaba al entrar al plan (`base`).
+function rd2PlanReal(f, h){
+  if (!h || h.es_hito) return null;
+  const acum = h.unidad ? (h.cant_actual || 0) + (h.hoy_cant || 0) : (h.pct_nuevo || 0);
+  return Math.max(0, Math.round((acum - (Number(f.base) || 0)) * 100) / 100);
+}
+function rd2PlanCumplida(f, h){
+  if (!h) return false;
+  if ((h.pct_nuevo || 0) >= 100) return true;
+  if (h.es_hito) return false;
+  return Number(f.meta) > 0 && rd2PlanReal(f, h) >= Number(f.meta);
+}
+function rd2Atrasadas(){ const pl = rd2AvPlan(); return pl ? pl.filas.filter(x => x.atras) : []; }
+// Reprogramar una tarea atrasada: nuevo día de término + motivo, los dos obligatorios.
+const RD2_MOTIVOS = ['Falta de material', 'Falta de personal', 'Clima', 'Equipo o herramienta', 'Frente no liberado', 'Cliente o permisos', 'Otro'];
+let _rd2Rp = null;   // { k, dia, motivo, otro }
+function rd2Reprog(k){ _rd2Rp = { k, dia:'', motivo:'', otro:'' }; rd2ReprogOv(); }
+function rd2ReprogDias(){
+  const hoy = rdHoyISO(), D = rd2PlanDias(rd2Plan.semana).filter(d => d.iso >= hoy);
+  if (!D.length){ const d = new Date(hoy + 'T12:00:00'); D.push({ iso:hoy, l:'Hoy', n:d.getDate() }); }
+  return D;
+}
+function rd2ReprogListo(){ const R = _rd2Rp; return !!(R && R.dia && R.motivo && (R.motivo !== 'Otro' || R.otro.trim().length >= 3)); }
+function rd2ReprogOv(){
+  let ov = document.getElementById('rd2-rp-ov');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'rd2-rp-ov'; document.body.appendChild(ov); }
+  const R = _rd2Rp, f = R && rd2Plan.filas[R.k]; if (!f){ ov.innerHTML = ''; return; }
+  const fo = new Date(f.fin + 'T12:00:00'), DN = ['dom','lun','mar','mié','jue','vie','sáb'];
+  ov.innerHTML = `<div class="rd2b-ov" style="z-index:99999" onclick="if(event.target===this){_rd2Rp=null;rd2ReprogOv()}"><div class="rd2b-sh"><h3>Reprogramar<button type="button" onclick="_rd2Rp=null;rd2ReprogOv()">✕</button></h3>
+    <p style="font-size:15px;font-weight:800;margin:10px 0 2px">${_rd2E(f.tarea_nombre)}</p><p style="font-size:13px;font-weight:600;color:#E5484D;margin:0">Debía terminar el ${DN[fo.getDay()]} ${fo.getDate()}${f.reprogramaciones ? ' · ya reprogramada ' + f.reprogramaciones + (f.reprogramaciones === 1 ? ' vez' : ' veces') : ''}</p>
+    <div class="rd2rp-l">¿Hasta cuándo?</div><div class="rd2rp-c">${rd2ReprogDias().map(d => `<button type="button" class="${R.dia === d.iso ? 'on' : ''}" onclick="_rd2Rp.dia='${d.iso}';rd2ReprogOv()">${d.l} ${d.n}</button>`).join('')}</div>
+    <div class="rd2rp-l">¿Por qué se atrasó?</div><div class="rd2rp-c">${RD2_MOTIVOS.map((m, j) => `<button type="button" class="${R.motivo === m ? 'on' : ''}" onclick="_rd2Rp.motivo=RD2_MOTIVOS[${j}];rd2ReprogOv();${m === 'Otro' ? "setTimeout(()=>document.getElementById('rd2rp-otro')?.focus(),60)" : ''}">${m}</button>`).join('')}</div>
+    ${R.motivo === 'Otro' ? `<input id="rd2rp-otro" type="text" autocomplete="off" placeholder="Escribe el motivo…" value="${_rd2E(R.otro)}" oninput="_rd2Rp.otro=this.value;document.getElementById('rd2rp-go').classList.toggle('no',!rd2ReprogListo())">` : ''}
+    <button type="button" id="rd2rp-go" class="rd2rp-go${rd2ReprogListo() ? '' : ' no'}" onclick="rd2ReprogSave()">Guardar reprogramación</button></div></div>`;
+}
+function rd2ReprogSave(){
+  const R = _rd2Rp, f = R && rd2Plan.filas[R.k]; if (!f) return;
+  if (!rd2ReprogListo()){ showToast(!R.dia ? 'Elige hasta cuándo se reprograma' : 'Indica por qué se atrasó', 3200); return; }
+  if (!f.fin_original) f.fin_original = f.fin;
+  f.fin = R.dia; if (f.inicio > f.fin) f.inicio = f.fin;
+  f.motivo_reprog = R.motivo === 'Otro' ? R.otro.trim() : R.motivo;
+  f.reprogramaciones = (f.reprogramaciones || 0) + 1;
+  _rd2Rp = null; rd2ReprogOv();
+  rd2PlanTouch(); rd2PlanPaint();
+  if (typeof rd2Refresh === 'function') rd2Refresh();
+  showToast('Tarea reprogramada ✓');
+}
+// Lo que falta para poder ENVIAR el reporte (2.0): atrasos sin resolver, al menos una foto y la evaluación.
+function rd2Faltantes(){
+  const F = [];
+  try { const a = rd2Atrasadas().length; if (a) F.push({ paso:'avance', txt:a + ' tarea' + (a === 1 ? ' atrasada' : 's atrasadas') + ' sin reprogramar' }); } catch(e){}
+  try { if (!(rdFotos || []).length) F.push({ paso:'fotos', txt:'Al menos 1 foto del día' }); } catch(e){}
+  try { if (typeof rdEvalCompleta === 'function' && !rdEvalCompleta()) F.push({ paso:'cierre', txt:'La evaluación del día' }); } catch(e){}
+  return F;
 }
 function rd2AvSyncFuera(){
   try {
@@ -11004,11 +11078,13 @@ function rd2AvRender(){
   if (pl){
     const D = ['dom','lun','mar','mié','jue','vie','sáb'];
     const fila = (x, otro) => { const r = rd2AvRep(x.h), u = x.f.unidad === 'hito' ? '' : _rd2E(x.f.unidad || ''), d = new Date(x.f.fin + 'T12:00:00');
-      return `<button type="button" class="rd2b-pl${otro ? ' otro' : ''}${r ? ' on' : ''}" onclick="rd2AvSel(${x.i})"><div><b>${_rd2E(x.h.nombre)}</b><small>${x.f.unidad === 'hito' ? 'Hito' : 'Meta ' + rdNum(x.f.meta) + ' ' + u} · ${otro && x.f.inicio > pl.hoy ? 'empieza ' + D[new Date(x.f.inicio + 'T12:00:00').getDay()] : 'hasta ' + D[d.getDay()] + ' ' + d.getDate()}</small></div><strong>${r ? '✓ ' + rd2AvHoyTxt(x.h) : '›'}</strong></button>`; };
-    const hoyF = pl.filas.filter(x => x.hoy), otras = pl.filas.filter(x => !x.hoy);
+      return `<button type="button" class="rd2b-pl${otro ? ' otro' : ''}${r ? ' on' : ''}" onclick="rd2AvSel(${x.i})"><div><b>${_rd2E(x.h.nombre)}</b><small>${x.f.unidad === 'hito' ? 'Hito' : (x.ok ? '✓ Meta cumplida · ' : '') + 'Lleva ' + rdNum(x.real) + ' de ' + rdNum(x.f.meta) + ' ' + u}${x.f.reprogramaciones ? ' · reprogramada' : ''} · ${otro && x.f.inicio > pl.hoy ? 'empieza ' + D[new Date(x.f.inicio + 'T12:00:00').getDay()] : 'hasta ' + D[d.getDay()] + ' ' + d.getDate()}</small></div><strong>${r ? '✓ ' + rd2AvHoyTxt(x.h) : '›'}</strong></button>`; };
+    const atras = pl.filas.filter(x => x.atras), hoyF = pl.filas.filter(x => x.hoy), otras = pl.filas.filter(x => !x.hoy && !x.atras);
+    const filaAt = x => { const d = new Date(x.f.fin + 'T12:00:00'), u = x.f.unidad === 'hito' ? '' : _rd2E(x.f.unidad || '');
+      return `<div class="rd2b-at"><button type="button" onclick="rd2AvSel(${x.i})"><b>${_rd2E(x.h.nombre)}</b><small>Debía terminar el ${D[d.getDay()]} ${d.getDate()}${x.f.unidad === 'hito' ? '' : ' · lleva ' + rdNum(x.real) + ' de ' + rdNum(x.f.meta) + ' ' + u}</small></button><button type="button" class="rp" onclick="rd2Reprog(${x.k})">Reprogramar</button></div>`; };
     const fuera = rep.filter(({ h }) => !pl.ids.has(h.id));
     const hechas = hoyF.filter(x => rd2AvRep(x.h)).length;
-    cuerpo = `<div class="rd2b-lbl">Plan de hoy · ${hechas} de ${hoyF.length}</div>
+    cuerpo = `${atras.length ? `<div class="rd2b-lbl rojo">⚠ Atrasadas · ${atras.length} · termínalas hoy o reprográmalas</div>${atras.map(filaAt).join('')}` : ''}<div class="rd2b-lbl">Plan de hoy · ${hechas} de ${hoyF.length}</div>
     ${hoyF.map(x => fila(x, false)).join('') || '<p class="rd2b-vac">El plan no tiene tareas para hoy.</p>'}
     ${otras.length ? `<div class="rd2b-lbl">Otros días de esta semana · ${otras.length}</div>${otras.map(x => fila(x, true)).join('')}` : ''}
     ${fuera.length ? `<div class="rd2b-lbl">Fuera de plan · ${fuera.length}</div>${fuera.map(({ h, i }) => `<button type="button" class="rd2b-dn fuera" onclick="rd2AvSel(${i})"><div><b>${_rd2E(h.nombre)}</b><small>${_rd2E(rdFamDe(h))}</small></div><strong>${rd2AvHoyTxt(h)}</strong></button>`).join('')}` : ''}
@@ -11149,7 +11225,7 @@ async function rd2PlanLoad(force){
   try {
     const rows = await sbFetch(`/rest/v1/plan_semanal?cod_proyecto=eq.${encodeURIComponent(cod)}&semana=eq.${semana}&order=id`) || [];
     if (rd2Plan !== P) return;
-    P.filas = rows.map(r => ({ tarea_id:r.tarea_id, tarea_nombre:r.tarea_nombre, familia:r.familia, unidad:r.unidad, meta:r.meta, inicio:r.inicio, fin:r.fin, confirmado_at:r.confirmado_at, fuera_de_plan:!!r.fuera_de_plan }));
+    P.filas = rows.map(r => ({ tarea_id:r.tarea_id, tarea_nombre:r.tarea_nombre, familia:r.familia, unidad:r.unidad, meta:r.meta, inicio:r.inicio, fin:r.fin, confirmado_at:r.confirmado_at, fuera_de_plan:!!r.fuera_de_plan, base:r.base, fin_original:r.fin_original, motivo_reprog:r.motivo_reprog, reprogramaciones:r.reprogramaciones || 0 }));
     // Cambios hechos sin señal: mandan los de este equipo y se vuelven a subir.
     if (local && local.dirty && Array.isArray(local.filas)){ P.filas = local.filas; P.borrar = local.borrar || []; P.dirty = true; rd2PlanSave(); }
   } catch(e){
@@ -11176,6 +11252,7 @@ async function rd2PlanSave(){
     if (P.filas.length){
       const body = P.filas.map(f => ({ cod_proyecto:P.cod, semana:P.semana, tarea_id:f.tarea_id, tarea_nombre:f.tarea_nombre, familia:f.familia || null, unidad:f.unidad || null,
         meta:(f.meta === '' || f.meta == null) ? null : Number(f.meta), inicio:f.inicio, fin:f.fin, confirmado_at:f.confirmado_at || null, fuera_de_plan:!!f.fuera_de_plan,
+        base:(f.base === '' || f.base == null) ? null : Number(f.base), fin_original:f.fin_original || null, motivo_reprog:f.motivo_reprog || null, reprogramaciones:f.reprogramaciones || 0,
         creado_por:quien, updated_at:new Date().toISOString() }));
       await sbFetch('/rest/v1/plan_semanal?on_conflict=cod_proyecto,semana,tarea_id', { method:'POST', headers:{ 'Prefer':'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify(body) });
     }
@@ -11217,7 +11294,8 @@ function rd2PlanAdd(i){
   const D = rd2PlanDias(P.semana), hoy = _rd2Iso(new Date());
   // Semana en curso: empieza hoy si ya pasó el lunes; semana siguiente: el lunes.
   const ini = (hoy > D[0].iso && hoy <= D[4].iso) ? hoy : D[0].iso;
-  P.filas.push({ tarea_id:h.id, tarea_nombre:h.nombre, familia:rdFamDe(h), unidad:h.es_hito ? 'hito' : (h.unidad || '%'), meta:h.es_hito ? 1 : '', inicio:ini, fin:D[4].iso, confirmado_at:null, fuera_de_plan:false });
+  P.filas.push({ tarea_id:h.id, tarea_nombre:h.nombre, familia:rdFamDe(h), unidad:h.es_hito ? 'hito' : (h.unidad || '%'), meta:h.es_hito ? 1 : '', inicio:ini, fin:D[4].iso, confirmado_at:null, fuera_de_plan:false,
+    base:h.es_hito ? null : h.unidad ? (h.cant_actual || 0) : (h.pct_actual || 0), reprogramaciones:0 });
   P.borrar = P.borrar.filter(x => x !== h.id);
   rd2PlanTouch(); rd2PlanPaint();
 }
@@ -11234,6 +11312,7 @@ function rd2PlanMeta(k, v, el){
 }
 function rd2PlanDia(k, campo, iso){
   const f = rd2Plan.filas[k]; if (!f) return;
+  if (campo === 'fin' && f.confirmado_at && f.fin < _rd2Iso(new Date()) && iso > f.fin){ rd2Reprog(k); return; }   // vencida: solo con motivo
   f[campo] = iso; f.confirmado_at = null;
   if (f.fin < f.inicio){ if (campo === 'inicio') f.fin = f.inicio; else f.inicio = f.fin; }
   rd2PlanTouch(); rd2PlanPaint();
@@ -11289,7 +11368,7 @@ function rd2PlanOv(){
     if (f.fuera_de_plan) return `<div class="rd2p-row fuera"><h4><span>${_rd2E(f.tarea_nombre)}</span></h4><small style="color:#F5A524;font-weight:800">Fuera de plan · se reportó sin estar planificada</small></div>`;
     const falta = rd2PlanFalta(f), u = f.unidad === 'hito' ? '' : _rd2E(f.unidad || '');
     const chips = campo => D.map(d => `<button type="button" class="${f[campo] === d.iso ? 'on' : (d.iso > f.inicio && d.iso < f.fin ? 'rng' : '')}" onclick="rd2PlanDia(${k},'${campo}','${d.iso}')">${d.l}<b>${d.n}</b></button>`).join('');
-    return `<div class="rd2p-row${falta ? ' falta' : ''}"><h4><span>${_rd2E(f.tarea_nombre)}</span><button type="button" title="Quitar del plan" onclick="rd2PlanDel(${k})">✕</button></h4><small>${_rd2E(f.familia || '')}</small>
+    return `<div class="rd2p-row${falta ? ' falta' : ''}"><h4><span>${_rd2E(f.tarea_nombre)}</span><button type="button" title="Quitar del plan" onclick="rd2PlanDel(${k})">✕</button></h4><small>${_rd2E(f.familia || '')}${f.reprogramaciones ? ` · <b style="color:#B26A00">Reprogramada${f.reprogramaciones > 1 ? ' ×' + f.reprogramaciones : ''}: ${_rd2E(f.motivo_reprog || '')}</b>` : ''}</small>
       ${f.unidad === 'hito' ? '' : `<div class="rd2p-meta"><label>Meta de la semana</label><input type="number" inputmode="decimal" step="any" min="0" class="${falta ? 'falta' : ''}" placeholder="0" value="${f.meta === '' || f.meta == null ? '' : f.meta}" oninput="rd2PlanMeta(${k},this.value,this)"><em>${u}</em></div>`}
       <div class="rd2p-d"><label>Empieza</label>${chips('inicio')}</div>
       <div class="rd2p-d fin"><label>Termina</label>${chips('fin')}</div></div>`;
@@ -17538,6 +17617,16 @@ async function guardarReporte(esDraft = false, silent = false) {
   const fecha = document.getElementById('rd-fecha').value;
   if (!fecha) { if(!silent) showToast('Selecciona la fecha del reporte'); return; }
 
+  // ── 2.0 · Hito 5: no se envía con atrasos sin reprogramar, sin foto o sin evaluación. ──
+  if (RD2 && !esDraft && !silent){
+    const F = rd2Faltantes();
+    if (F.length){
+      showToast('Falta para enviar: ' + F.map(x => x.txt.charAt(0).toLowerCase() + x.txt.slice(1)).join(' · '), 5200);
+      rd2Go(F[0].paso);
+      if (F[0].paso === 'cierre') setTimeout(() => document.getElementById('rd-eval-mount')?.scrollIntoView({ behavior:'smooth', block:'center' }), 80);
+      return;
+    }
+  }
   // ── Firma real: un ENVÍO final (no borrador ni autoguardado) exige firma dibujada. ──
   if (!esDraft && !silent && !_firmaDirty) {
     showToast('Falta la firma para enviar el reporte. Firma en el recuadro y vuelve a enviar.');
