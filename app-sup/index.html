@@ -3555,6 +3555,25 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2 #rd-pane-cap:not([data-step="cierre"]) .rd2-fin{display:none !important;}
 .rd2 #rd-pane-cap[data-step="cierre"] #rd2-next{display:none !important;}
 .rd2 .rd-pl-list{display:none;}
+/* Avance compacto: una línea de porcentajes, montos a pedido, filas de tarea delgadas */
+.rd2 [data-rd2="avance"] .rd-head-tt p{display:none;}
+.rd2 [data-rd2="avance"] .rd-plan{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px;}
+.rd2 [data-rd2="avance"] .rd-plan-block{display:flex;align-items:center;gap:8px;}
+.rd2 [data-rd2="avance"] .rd-plan-block .lbl{margin:0;}
+.rd2 [data-rd2="avance"] .rd-plan-block .lbl span,.rd2 [data-rd2="avance"] .rd-plan-track{display:none;}
+.rd2 [data-rd2="avance"] .rd-prog-inp{padding-top:4px;padding-bottom:4px;}
+.rd2 [data-rd2="avance"] .rd-diff{display:flex;align-items:baseline;gap:6px;padding:4px 10px;min-width:0;}
+.rd2 [data-rd2="avance"] .rd-diff b{font-size:15px;}
+.rd2 [data-rd2="avance"] .rd-diff span{font-size:10px;}
+.rd2 [data-rd2="avance"]:not(.rd2-mas) #rd-monto{display:none !important;}
+.rd2 #rd2-montos-btn{border:none;background:none;color:#007BDF;font-weight:800;font-size:12px;cursor:pointer;padding:0;font-family:inherit;margin-left:auto;}
+.rd2 [data-rd2="avance"] .rd-partida{border:none;background:none;padding:0;margin-bottom:8px;align-items:center;}
+.rd2 [data-rd2="avance"] .rd-partida span{font-size:0;}
+.rd2 [data-rd2="avance"] .rd-partida span b:first-of-type{font-size:12.5px;}
+.rd2 [data-rd2="avance"] .rd-partida span::after{content:" cargar lo acumulado a la fecha";font-size:12.5px;}
+.rd2 [data-rd2="avance"] .rd-prog-card{padding-top:8px;padding-bottom:8px;grid-template-columns:1fr auto;}
+.rd2 [data-rd2="avance"] .rd-prog-card.unid .rd-prog-name small:first-of-type{display:none;}
+.rd2 [data-rd2="avance"] .rd-prog-card .rd-prog-track{display:none;}
 .rd2-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#102267;border-radius:14px;padding:6px;}
 .rd2-steps button{border:none;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .rd2-steps button.ok{background:rgba(57,193,173,.45);}
@@ -4251,6 +4270,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
                 <div class="row"><input class="rd-prog-inp" type="number" id="rd-real" min="0" max="100" step="0.1" readonly title="Se calcula solo con el promedio ponderado de las especialidades" style="background:var(--surface-2);cursor:not-allowed;"><div class="rd-plan-track real"><i id="rd-real-bar" style="width:0%"></i></div></div>
               </div>
               <div class="rd-diff pos" id="rd-diff"><b>0</b><span>Atraso / adelanto</span></div>
+              <button type="button" id="rd2-montos-btn" class="rd-v2" onclick="const c=this.closest('.rd-card');c.classList.toggle('rd2-mas');this.textContent=c.classList.contains('rd2-mas')?'Ocultar montos':'Ver montos'">Ver montos</button>
             </div>
             <div id="rd-monto" class="rd-monto hidden">
               <div class="rd-monto-k"><span>Avanzado</span><b id="rd-monto-av">$0</b></div>
