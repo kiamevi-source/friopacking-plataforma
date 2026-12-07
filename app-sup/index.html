@@ -3635,6 +3635,16 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2e-2{display:block;width:100%;border:none;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:15px;font-weight:800;padding:14px;margin-top:8px;cursor:pointer;}
 .rd2-listo{background:#39C1AD;color:#102267;border-radius:18px;padding:12px 14px;margin:0 0 16px;font-size:14.5px;font-weight:800;}
 .rd2p-row.fuera{border-left-color:#F5A524;}
+.rd2b-x{margin-top:12px;border-top:1px solid rgba(255,255,255,.16);padding-top:10px;font-size:12.5px;font-weight:700;color:#C9DCF5;}
+.rd2b-xk{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px;}
+.rd2b-xk b{color:#fff;font-weight:800;}
+.rd2b-xr{display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.rd2b-xr input{width:64px;border:none;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:14px;font-weight:800;text-align:center;padding:6px 4px;outline:none;-moz-appearance:textfield;}
+.rd2b-xr input::-webkit-outer-spin-button,.rd2b-xr input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.rd2b-xr em{font-style:normal;}
+.rd2b-xr span{color:#00CFE8;font-weight:800;margin-left:6px;}
+.rd2b-xf{display:flex;justify-content:space-between;margin-top:8px;}
+.rd2b-xf button{border:none;background:none;color:#9CCBF2;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:4px 0;}
 .rd2b-mas{border:none;background:none;color:#9CCBF2;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:0;margin-top:10px;}
 .rd2b-ov{position:fixed;inset:0;z-index:99990;background:rgba(6,12,40,.62);display:flex;align-items:flex-end;justify-content:center;}
 .rd2b-sh{background:#fff;color:#102267;width:100%;max-width:560px;max-height:86vh;border-radius:26px 26px 0 0;padding:16px;overflow-y:auto;}
@@ -11178,13 +11188,13 @@ function rd2AvRender(){
     ${rep.map(({ h, i }) => `<button type="button" class="rd2b-dn" onclick="rd2AvSel(${i})"><div><b>${_rd2E(h.nombre)}</b><small>${_rd2E(rdFamDe(h))}</small></div><strong>${rd2AvHoyTxt(h)}</strong></button>`).join('') || '<p class="rd2b-vac">Toca una familia o busca una tarea para empezar.</p>'}`;
   }
   m.innerHTML = !items.length
-    ? `<div class="rd2b-big"><small>Avance de la obra</small><h2>${real.toFixed(1)}%</h2></div><p class="rd2b-vac" style="margin-top:14px">Esta obra aún no tiene tareas del cronograma. Importa el Gantt o agrega una tarea manual en «Más opciones».</p><button type="button" class="rd2b-mas" onclick="rd2AvMas(this)">Más opciones</button>`
+    ? `<div class="rd2b-big"><small>Avance de la obra</small><h2>${real.toFixed(1)}%</h2></div><p class="rd2b-vac" style="margin-top:14px">Esta obra aún no tiene tareas del cronograma. Importa el Gantt o agrega una tarea manual en «Más opciones».</p>${rd2AvMasHTML()}`
     : `<div class="rd2b-top"><div class="rd2b-big"><small>Avance de la obra</small><h2>${real.toFixed(1)}%<em>${sub}</em></h2></div>
       ${(rdModoPartida || rdPartidaDisponible) ? `<button type="button" class="rd2b-pp${rdModoPartida ? ' on' : ''}" onclick="rd2AvPartida()">${rdModoPartida ? '✓ Punto de partida activo' : 'Punto de partida'}</button>` : ''}</div>
     ${rdModoPartida ? '<div class="rd2b-ppn">Estás cargando lo <b>acumulado a la fecha</b>: en cada tarea escribe cuánto lleva en total. No cuenta como trabajo de hoy. Toca el botón otra vez para volver a reportar solo lo de hoy.</div>' : ''}
     <div class="rd2b-meter"><i style="width:${Math.max(0, Math.min(100, real))}%"></i></div>
     ${cuerpo}
-    <button type="button" class="rd2b-mas" onclick="rd2AvMas(this)">${document.querySelector('[data-rd2="avance"]')?.classList.contains('rd2-mas') ? 'Ocultar opciones' : 'Más opciones · planificado, montos, punto de partida'}</button>`;
+    ${rd2AvMasHTML()}`;
   rd2AvOverlay();
 }
 function rd2AvPartida(){
@@ -11192,7 +11202,30 @@ function rd2AvPartida(){
   const c = document.getElementById('rd-partida-chk'); if (c) c.checked = on;
   rdTogglePartida(on);   // vuelve a pintar la lista y este tablero
 }
-function rd2AvMas(btn){ const c = btn.closest('.rd-card'); c.classList.toggle('rd2-mas'); rd2AvRender(); }
+// «Más»: discreto, dentro del tablero. Solo lo que no está en otro lado: montos en una línea, % planificado y tarea manual.
+// El punto de partida ya tiene su botón arriba; el avance real ya es el número grande.
+let _rd2AvMas = false;
+function rd2AvMas(){ _rd2AvMas = !_rd2AvMas; rd2AvRender(); }
+function rd2AvDifTxt(){
+  const d = document.getElementById('rd-diff'); if (!d || !(document.getElementById('rd-plan')?.value)) return '';
+  return (d.querySelector('b')?.textContent || '') + ' ' + (d.querySelector('span')?.textContent || '').toLowerCase().replace(' (puntos)', ' pts');
+}
+function rd2AvPlanPct(v){
+  const el = document.getElementById('rd-plan'); if (!el) return;
+  el.value = v === '' ? '' : Math.max(0, Math.min(100, parseFloat(v) || 0));
+  if (typeof rdPlanBars === 'function') rdPlanBars();
+  const x = document.getElementById('rd2b-xd'); if (x) x.textContent = rd2AvDifTxt();
+  if (typeof scheduleAutosave === 'function') scheduleAutosave();
+}
+function rd2AvMasHTML(){
+  if (!_rd2AvMas) return '<button type="button" class="rd2b-mas" onclick="rd2AvMas()">Más · montos, % planificado, tarea manual</button>';
+  const t = id => _rd2E((document.getElementById(id)?.textContent || '').trim());
+  const hayMonto = !document.getElementById('rd-monto')?.classList.contains('hidden');
+  return `<div class="rd2b-x">
+    ${hayMonto ? `<div class="rd2b-xk"><span>Avanzado <b>${t('rd-monto-av')}</b></span><span>Hoy <b>${t('rd-monto-hoy')}</b></span><span>Por avanzar <b>${t('rd-monto-pend')}</b></span></div>` : ''}
+    <div class="rd2b-xr"><label for="rd2b-xp">Planificado según cronograma</label><input id="rd2b-xp" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="—" value="${_rd2E(document.getElementById('rd-plan')?.value || '')}" oninput="rd2AvPlanPct(this.value)"><em>%</em><span id="rd2b-xd">${_rd2E(rd2AvDifTxt())}</span></div>
+    <div class="rd2b-xf"><button type="button" onclick="agregarHitoManual()">＋ Tarea manual</button><button type="button" onclick="rd2AvMas()">Ocultar</button></div></div>`;
+}
 function rd2AvOpen(k){ _rd2Fuera = false; _rd2Fam = (k == null) ? null : (window._rd2Fams || [])[k]; _rd2Q = ''; _rd2Sheet = true; _rd2Sel = null; rd2AvOverlay(); if (k == null) setTimeout(() => document.getElementById('rd2b-q')?.focus(), 60); }
 function rd2AvClose(){ _rd2Fuera = false; _rd2Sheet = false; _rd2Sel = null; rd2AvOverlay(); }
 function rd2AvSel(i){ _rd2Sel = i; rd2AvOverlay(); }
