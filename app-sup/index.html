@@ -3651,6 +3651,22 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2g button{width:44px;height:44px;border:none;border-radius:14px;background:#102267;color:#fff;font-size:22px;font-weight:800;font-family:inherit;cursor:pointer;flex:none;}
 .rd2g input{width:58px;height:44px;border:none;border-radius:14px;background:#fff;color:#102267;text-align:center;font-size:20px;font-weight:800;font-family:inherit;outline:none;flex:none;-moz-appearance:textfield;}
 .rd2g input::-webkit-outer-spin-button,.rd2g input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.rd2gg{border-radius:20px;padding:12px 12px 6px;margin-bottom:10px;color:#102267;}
+.rd2gg.t0{background:#00CFE8;}.rd2gg.t1{background:#39C1AD;}.rd2gg.t2{background:#007BDF;color:#fff;}.rd2gg.t3{background:#EAF9FF;}
+.rd2gg-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.rd2gg-h b{font-size:16.5px;line-height:1.2;}
+.rd2gg-h span{font-size:20px;font-weight:800;background:#102267;color:#fff;border-radius:12px;min-width:40px;text-align:center;padding:3px 10px;}
+.rd2gg-r{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.rd2gg-r .ct{flex:1;min-width:0;text-align:left;border:none;border-radius:14px;background:rgba(255,255,255,.72);color:#102267;font-family:inherit;font-size:14px;font-weight:700;padding:0 12px;height:44px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rd2gg-r .ct.vac{font-weight:600;opacity:.8;border:1.5px dashed #102267;background:rgba(255,255,255,.4);}
+.rd2gg-r .ct i{font-style:normal;opacity:.55;font-size:12px;}
+.rd2gg-r .pm{width:44px;height:44px;border:none;border-radius:14px;background:#102267;color:#fff;font-size:22px;font-weight:800;font-family:inherit;cursor:pointer;flex:none;}
+.rd2gg-r .del{width:34px;height:44px;border:none;border-radius:12px;background:#E5484D;color:#fff;font-size:14px;font-weight:800;cursor:pointer;flex:none;}
+.rd2gg-r input{width:54px;height:44px;border:none;border-radius:14px;background:#fff;color:#102267;text-align:center;font-size:20px;font-weight:800;font-family:inherit;outline:none;flex:none;-moz-appearance:textfield;}
+.rd2gg-r input::-webkit-outer-spin-button,.rd2gg-r input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.rd2gg-add{border:none;background:none;color:inherit;font-family:inherit;font-size:13.5px;font-weight:800;padding:6px 2px 8px;cursor:pointer;}
+.rd2gg-ed{display:block;width:100%;margin-top:10px;border:none;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:14.5px;font-weight:800;padding:13px 16px;cursor:pointer;}
+.rd2gg-ed.on{background:#39C1AD;color:#102267;}
 .rd2 [data-rd2="fotos"] #rd-fotos-status{color:#BFD9F5 !important;}
 .rd2f{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;}
 .rd2f > *{aspect-ratio:1;border-radius:18px;position:relative;overflow:hidden;}
@@ -12672,22 +12688,95 @@ function rdEspRender(){
   if (window.lucide) lucide.createIcons();
   if (RD2) rd2GenteRender();
 }
-// 2.0 · Gente en estilo B: total en grande y una fila de color por especialidad × contrata, con − y +.
+// 2.0 · Gente en estilo B: total en grande y UNA tarjeta de color por especialidad; adentro, sus contratas con − y +.
+// La edición (cambiar contrata, otra contrata, quitar, nueva especialidad) va en la misma tarjeta, sin la tabla vieja.
+let _rd2GEdit = false, _rd2GPick = null, _rd2GQ = '';
+function rd2GenteGrupos(){
+  const G = [], por = {};
+  rdEsp.forEach((r, i) => { let g = por[r.esp]; if (!g){ g = por[r.esp] = { label:r.label || r.esp, rows:[] }; G.push(g); } g.rows.push({ r, i }); });
+  return G;
+}
 function rd2GenteRender(){
   const m = document.getElementById('rd2-gente'); if (!m) return;
-  const tot = rdEspTotalPersonal();
-  const abierto = !!document.querySelector('[data-rd2="gente"]')?.classList.contains('rd2-mas');
+  const tot = rdEspTotalPersonal(), G = rd2GenteGrupos();
+  const fila = ({ r, i }) => { const ct = (r.contrata || '').trim();
+    return `<div class="rd2gg-r"><button type="button" class="ct${ct ? '' : ' vac'}" onclick="rd2GentePick('ct',${i})">${ct ? rdEsc2(ct) : 'Elegir contrata'} <i>▾</i></button>
+      ${_rd2GEdit ? `<button type="button" class="del" title="Quitar" onclick="rd2GenteDel(${i})">✕</button>` : ''}
+      <button type="button" class="pm" onclick="rd2GenteStep(${i},-1)">−</button><input type="number" inputmode="numeric" min="0" value="${parseInt(r.personal) || 0}" oninput="rd2GenteSet(${i},this.value)" onfocus="this.select()"><button type="button" class="pm" onclick="rd2GenteStep(${i},1)">+</button></div>`; };
   m.innerHTML = `<div class="rd2b-big"><small>Gente en obra hoy</small><h2><span id="rd2g-tot">${tot}</span><em>persona${tot === 1 ? '' : 's'}</em></h2></div>
     ${rdEspPrecargado ? `<p class="rd2b-vac" style="margin-top:8px">Cargado del reporte del ${rdFmtFecha(rdEspPrecargado)} · ajusta con − y +.</p>` : ''}
     <div class="rd2b-lbl">¿Quiénes trabajaron hoy?</div>
-    ${rdEsp.map((r, i) => `<div class="rd2g t${i % 4}"><div><b>${rdEsc2(r.label || r.esp)}</b><small>${rdEsc2((r.contrata || '').trim() || 'Sin contrata asignada')}</small></div>
-      <button type="button" onclick="rd2GenteStep(${i},-1)">−</button><input type="number" inputmode="numeric" min="0" value="${parseInt(r.personal) || 0}" oninput="rd2GenteSet(${i},this.value)" onfocus="this.select()"><button type="button" onclick="rd2GenteStep(${i},1)">+</button></div>`).join('')
-      || '<p class="rd2b-vac">Esta obra aún no tiene especialidades. Agrégalas una vez abajo y quedan guardadas.</p>'}
-    <button type="button" class="rd2b-mas" onclick="this.closest('.rd-card').classList.toggle('rd2-mas');rd2GenteRender()">${abierto ? 'Ocultar edición' : 'Editar especialidades y contratas'}</button>`;
+    ${G.map((g, k) => {
+      // Fuera de edición no se muestran las filas vacías (sin contrata y sin gente) si la especialidad ya tiene otra.
+      const llenas = g.rows.filter(({ r }) => (r.contrata || '').trim() || (parseInt(r.personal) || 0) > 0);
+      const ver = _rd2GEdit ? g.rows : (llenas.length ? llenas : g.rows.slice(0, 1));
+      const sum = g.rows.reduce((a, { r }) => a + (parseInt(r.personal) || 0), 0);
+      return `<div class="rd2gg t${k % 4}"><div class="rd2gg-h"><b>${rdEsc2(g.label)}</b><span data-g="${k}">${sum}</span></div>${ver.map(fila).join('')}
+        ${_rd2GEdit ? `<button type="button" class="rd2gg-add" onclick="rdEspAddContrata(${g.rows[g.rows.length - 1].i})">＋ Otra contrata</button>` : ''}</div>`;
+    }).join('') || '<p class="rd2b-vac">Esta obra aún no tiene especialidades. Agrega la primera y queda guardada para todos los días.</p>'}
+    ${_rd2GEdit || !G.length ? `<button type="button" class="rd2b-fuera" style="border-color:#00CFE8;color:#00CFE8;background:rgba(0,207,232,.1)" onclick="rd2GentePick('esp')">＋ Agregar especialidad</button>` : ''}
+    ${G.length ? `<button type="button" class="rd2gg-ed${_rd2GEdit ? ' on' : ''}" onclick="_rd2GEdit=!_rd2GEdit;rd2GenteRender()">${_rd2GEdit ? '✓ Listo' : '✎ Editar especialidades y contratas'}</button>` : ''}`;
+}
+function rd2GenteDel(i){
+  const r = rdEsp[i]; if (!r) return;
+  const solo = rdEsp.filter(x => x.esp === r.esp).length === 1;
+  if ((solo || (parseInt(r.personal) || 0) > 0) && !confirm(solo ? '¿Quitar la especialidad «' + (r.label || r.esp) + '» de esta obra?' : '¿Quitar esta contrata con su personal de hoy?')) return;
+  rdEspRemove(i);
+  if (typeof scheduleAutosave === 'function') scheduleAutosave();
+}
+function rd2GentePick(t, i){ _rd2GPick = { t, i }; _rd2GQ = ''; rd2GenteOv(); setTimeout(() => document.getElementById('rd2g-q')?.focus(), 60); }
+function rd2GenteClose(){ _rd2GPick = null; rd2GenteOv(); }
+function rd2GenteListHTML(){
+  const P = _rd2GPick; if (!P) return '';
+  const q = _rd2GQ.trim().replace(/\s+/g, ' '), ql = q.toLowerCase();
+  const op = (txt, sub, js, on, mas) => `<button type="button" class="rd2b-op${on ? ' on' : ''}" onclick="${js}"><div><b>${txt}</b>${sub ? `<small>${sub}</small>` : ''}</div><span>${on ? '✓' : (mas || '›')}</span></button>`;
+  if (P.t === 'ct'){
+    const r = rdEsp[P.i]; if (!r) return '';
+    const banco = rdBanco || [], act = (r.contrata || '').trim();
+    window._rd2GOps = banco.filter(n => !ql || n.toLowerCase().includes(ql)).slice(0, 80);
+    let h = '';
+    if (q && !banco.some(n => n.toLowerCase() === ql)) h += op('Usar «' + rdEsc2(q) + '»', 'No está en el banco de contratas de Gerencia', 'rd2GenteCt(null,true)', false, '＋');
+    h += window._rd2GOps.map((n, k) => op(rdEsc2(n), '', `rd2GenteCt(${k})`, n === act)).join('');
+    if (act && !q) h += op('Sin contrata', 'Dejar esta fila sin contrata asignada', 'rd2GenteCt(-1)', false, '✕');
+    return h || '<p class="rd2b-nota">' + (banco.length ? 'Ninguna contrata con ese nombre.' : 'Escribe el nombre de la contrata.') + '</p>';
+  }
+  const libres = ESP_CAT.filter(c => !rdEsp.some(r => r.esp === c.key) && (!ql || c.label.toLowerCase().includes(ql)));
+  window._rd2GOps = libres;
+  let h = '';
+  if (q && !ESP_CAT.some(c => c.label.toLowerCase() === ql) && !rdEsp.some(r => (r.label || r.esp || '').toLowerCase() === ql)) h += op('Agregar «' + rdEsc2(q) + '»', 'Especialidad nueva, fuera del catálogo', 'rd2GenteEsp(null)', false, '＋');
+  h += libres.map((c, k) => op(rdEsc2(c.label), '', `rd2GenteEsp(${k})`, false, '＋')).join('');
+  return h || '<p class="rd2b-nota">Esa especialidad ya está en la obra.</p>';
+}
+function rd2GenteOv(){
+  let ov = document.getElementById('rd2-g-ov');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'rd2-g-ov'; document.body.appendChild(ov); }
+  const P = _rd2GPick; if (!P){ ov.innerHTML = ''; return; }
+  const r = P.t === 'ct' ? rdEsp[P.i] : null;
+  ov.innerHTML = `<div class="rd2b-ov" onclick="if(event.target===this)rd2GenteClose()"><div class="rd2b-sh"><h3>${r ? 'Contrata · ' + rdEsc2(r.label || r.esp) : 'Agregar especialidad'}<button type="button" onclick="rd2GenteClose()">✕</button></h3>
+    <input id="rd2g-q" type="search" autocomplete="off" placeholder="${r ? 'Buscar o escribir la contrata…' : 'Buscar o escribir la especialidad…'}" oninput="_rd2GQ=this.value;document.getElementById('rd2g-list').innerHTML=rd2GenteListHTML()">
+    <div id="rd2g-list">${rd2GenteListHTML()}</div></div></div>`;
+  if (r && rdBanco == null && typeof rdBancoLoad === 'function') rdBancoLoad().then(() => { const l = document.getElementById('rd2g-list'); if (l && _rd2GPick) l.innerHTML = rd2GenteListHTML(); });
+}
+function rd2GenteCt(k, libre){
+  const P = _rd2GPick, r = P && rdEsp[P.i]; if (!r) return;
+  const v = libre ? _rd2GQ.trim().replace(/\s+/g, ' ') : (k === -1 ? '' : (window._rd2GOps || [])[k] || '');
+  r.otro = !!libre;
+  rdEspSet(P.i, 'contrata', v);
+  _rd2GPick = null; rd2GenteOv(); rdEspRender();
+  if (typeof scheduleAutosave === 'function') scheduleAutosave();
+}
+function rd2GenteEsp(k){
+  let row;
+  if (k == null){ const n = _rd2GQ.trim().replace(/\s+/g, ' '); if (!n) return; row = { esp:n, label:n, contrata:'', personal:0, avance:0 }; }
+  else { const c = (window._rd2GOps || [])[k]; if (!c) return; row = { esp:c.key, label:c.label, contrata:'', personal:0, avance:0 }; }
+  rdEsp.push(row);
+  _rd2GEdit = true; _rd2GPick = null; rd2GenteOv();
+  rdEspRender(); rdEspCalc(); rdEspSaveConfig();
 }
 function rd2GenteSet(i, v){
   rdEspSet(i, 'personal', Math.max(0, parseInt(v) || 0));
   const t = document.getElementById('rd2g-tot'); if (t) t.textContent = rdEspTotalPersonal();
+  rd2GenteGrupos().forEach((g, k) => { const el = document.querySelector('#rd2-gente [data-g="' + k + '"]'); if (el) el.textContent = g.rows.reduce((a, { r }) => a + (parseInt(r.personal) || 0), 0); });
   if (typeof scheduleAutosave === 'function') scheduleAutosave();
 }
 function rd2GenteStep(i, d){
