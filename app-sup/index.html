@@ -3691,6 +3691,49 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2 #rd2-cd.rj{background:#E5484D;color:#fff;}
 .rd2 #rd2-cd.rj i{background:rgba(255,255,255,.3);}.rd2 #rd2-cd.rj i u{background:#fff;}
 @media(max-width:560px){ .rd2 #rd2-cd{min-width:86px;padding:8px 10px;} .rd2 #rd2-cd b{font-size:32px;} .rd2 .rd-ring{display:none;} }
+/* Hito 3 · Plan de la semana */
+#rd2-plan-btn{display:none;}
+.rd2 #rd2-plan-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;border-radius:16px;padding:13px 16px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;background:#F5A524;color:#102267;}
+.rd2 #rd2-plan-btn.ok{background:#39C1AD;}
+.rd2 #rd2-plan-btn.off{display:none;}
+.rd2 #rd2-plan-btn span{flex:1;min-width:0;}
+.rd2 #rd2-plan-btn small{display:block;font-weight:700;font-size:12px;opacity:.9;}
+.rd2 #rd2-plan-btn u{text-decoration:none;white-space:nowrap;}
+.rd2p-ov{position:fixed;inset:0;z-index:99980;background:rgba(6,12,40,.62);display:flex;justify-content:center;}
+.rd2p{width:100%;max-width:640px;height:100%;background:#102267;color:#fff;display:flex;flex-direction:column;}
+.rd2p-sc{flex:1;overflow-y:auto;padding:18px 16px 12px;-webkit-overflow-scrolling:touch;}
+.rd2p .x{border:none;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer;}
+.rd2p-sem{display:flex;gap:6px;margin:14px 0 4px;}
+.rd2p-sem button{flex:1;border:none;border-radius:12px;padding:10px 6px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;}
+.rd2p-sem button.on{background:#00CFE8;color:#102267;}
+.rd2p-add{display:block;width:100%;border:none;border-radius:16px;background:#00CFE8;color:#102267;font-family:inherit;font-weight:800;font-size:15px;padding:14px;cursor:pointer;margin:12px 0;}
+.rd2p-row{background:#fff;color:#102267;border-radius:18px;padding:12px;margin-bottom:10px;border-left:7px solid #39C1AD;}
+.rd2p-row.falta{border-left-color:#F5A524;}
+.rd2p-row h4{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-size:14.5px;font-weight:800;margin:0;line-height:1.25;color:#102267;}
+.rd2p-row h4 button{flex:none;border:none;background:#FDECEC;color:#E5484D;width:30px;height:30px;border-radius:50%;font-weight:800;font-size:15px;cursor:pointer;}
+.rd2p-row > small{font-size:11.5px;color:#44507A;font-weight:600;}
+.rd2p-meta{display:flex;align-items:center;gap:8px;margin:10px 0 8px;}
+.rd2p-meta label,.rd2p-d label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#44507A;}
+.rd2p-meta label{flex:1;}
+.rd2p-meta input{width:110px;border:2px solid #007BDF;border-radius:12px;padding:9px 8px;text-align:center;font-size:18px;font-weight:800;color:#102267;font-family:inherit;outline:none;background:#fff;}
+.rd2p-meta input.falta{border-color:#F5A524;background:#FFF6E5;}
+.rd2p-meta em{font-style:normal;font-weight:800;font-size:13px;min-width:34px;}
+.rd2p-d{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.rd2p-d label{width:62px;flex:none;}
+.rd2p-d button{flex:1;border:none;border-radius:10px;padding:8px 0;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;background:#EAF9FF;color:#102267;line-height:1.15;}
+.rd2p-d button b{display:block;font-size:14px;}
+.rd2p-d button.on{background:#007BDF;color:#fff;}
+.rd2p-d.fin button.on{background:#102267;}
+.rd2p-d button.rng{background:#BFE0F8;}
+.rd2p-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#0B1540;}
+.rd2p-foot button{display:block;width:100%;border:none;border-radius:16px;padding:15px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;background:#39C1AD;color:#102267;}
+.rd2p-foot button.no{background:#F5A524;}
+.rd2p-foot small{display:block;text-align:center;margin-top:8px;font-size:12px;font-weight:700;color:#BFD9F5;}
+.rd2p-pk{position:absolute;inset:0;background:rgba(6,12,40,.62);display:flex;align-items:flex-end;justify-content:center;}
+.rd2p-pk .rd2b-sh{max-height:90%;}
+.rd2p-fam{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;border:none;border-radius:14px;padding:13px 14px;margin-bottom:6px;font-family:inherit;font-weight:800;font-size:14.5px;cursor:pointer;color:#102267;}
+.rd2p-fam small{font-weight:700;font-size:12px;opacity:.8;}
+.rd2p-listo{display:block;width:100%;border:none;border-radius:14px;padding:13px;margin-top:8px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;background:#102267;color:#fff;position:sticky;bottom:0;}
 /* Avance con color: familias, buscador, tareas reportadas en turquesa */
 .rd2 [data-rd2="avance"] .rd-fam-chip{border:2px solid #9CCBF2;background:#EAF9FF;color:#102267;font-weight:800;}
 .rd2 [data-rd2="avance"] .rd-fam-chip.on{background:#007BDF;border-color:#007BDF;color:#fff;}
@@ -4417,6 +4460,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
             <button type="button" data-s="fotos" onclick="rd2Go('fotos')">3 Fotos</button>
             <button type="button" data-s="cierre" onclick="rd2Go('cierre')">4 Cierre</button>
           </div>
+          <button type="button" id="rd2-plan-btn" class="off" onclick="rd2PlanOpen()"></button>
           <div class="rd2-nov" id="rd2-nov"></div>
           <div class="rd2-band"><b id="rd2-band-t"></b><small id="rd2-band-s"></small></div>
         </div>
@@ -5137,6 +5181,7 @@ function rd2Refresh(){
     const txt = (ok ? '✓ ' : (i + 1) + ' ') + s.charAt(0).toUpperCase() + s.slice(1);
     if (b.textContent !== txt) b.textContent = txt;
   });
+  try { if (!_rd2PlanOpen) rd2PlanLoad(); } catch(e){}   // al arrancar, el plan aún no está declarado
   // Cierre: resumen del día en tres botones de color (tocar uno lleva a ese paso)
   const rs = g('rd2-resumen');
   if (rs && _rd2Paso === 'cierre'){
@@ -10966,6 +11011,200 @@ function rd2AvDone(){
   renderHitos();
   if (typeof scheduleAutosave === 'function') scheduleAutosave();
   if (typeof rd2Refresh === 'function') rd2Refresh();
+}
+// ═══ Reporte Diario 2.0 · Hito 3 · PLAN DE LA SEMANA (look ahead, Kiara 7-dic-2026) ═══
+// El supervisor arma el lunes el plan de lunes a viernes: tareas del cronograma, meta de metrado,
+// inicio y fin probables. No se confirma con campos vacíos. Vive en `plan_semanal` (Supervisor).
+// El diario desde el plan (Hito 4) y el reporte semanal plan vs real (Hito 7) leen de aquí.
+let rd2Plan = { key:'', cod:'', semana:'', filas:[], borrar:[], dirty:false, cargando:false, error:false };
+let _rd2PlanOff = 0, _rd2PlanOpen = false, _rd2PlanPick = false, _rd2PlanQ = '', _rd2PlanFam = null, _rd2PlanT = null;
+const _rd2Iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const _RD2_DIA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'], _RD2_MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function rd2PlanLunes(off){ const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * (off || 0)); return d; }
+function rd2PlanDias(semana){ const l = new Date(semana + 'T12:00:00'); return [0,1,2,3,4].map(k => { const d = new Date(l); d.setDate(l.getDate() + k); return { iso:_rd2Iso(d), l:_RD2_DIA[k], n:d.getDate(), m:_RD2_MES[d.getMonth()] }; }); }
+function rd2PlanRango(semana){ const D = rd2PlanDias(semana); return 'lun ' + D[0].n + (D[0].m !== D[4].m ? ' ' + D[0].m : '') + ' – vie ' + D[4].n + ' ' + D[4].m; }
+function rd2PlanCod(){ return (typeof rdCodReporte === 'function' && rdCodReporte()) || (currentProyecto && currentProyecto.cod) || ''; }
+function rd2PlanLS(P){ P = P || rd2Plan; return 'fp_rd2_plan_' + P.cod + '_' + P.semana; }
+function rd2PlanFalta(f){ return f.unidad !== 'hito' && !(Number(f.meta) > 0); }
+function rd2PlanEstado(){
+  const F = rd2Plan.filas;
+  if (!F.length) return 'vacio';
+  if (F.some(rd2PlanFalta)) return 'incompleto';
+  return F.every(f => f.confirmado_at) ? 'confirmado' : 'borrador';
+}
+async function rd2PlanLoad(force){
+  if (!RD2) return;
+  const cod = currentProyecto ? rd2PlanCod() : '', semana = _rd2Iso(rd2PlanLunes(_rd2PlanOff)), key = cod + '|' + semana;
+  if (!force && rd2Plan.key === key) return;
+  if (rd2Plan.dirty) await rd2PlanSave();
+  const P = rd2Plan = { key, cod, semana, filas:[], borrar:[], dirty:false, cargando:!!cod, error:false };
+  rd2PlanPaint();
+  if (!cod) return;
+  let local = null; try { local = JSON.parse(localStorage.getItem(rd2PlanLS(P)) || 'null'); } catch(e){}
+  try {
+    const rows = await sbFetch(`/rest/v1/plan_semanal?cod_proyecto=eq.${encodeURIComponent(cod)}&semana=eq.${semana}&order=id`) || [];
+    if (rd2Plan !== P) return;
+    P.filas = rows.map(r => ({ tarea_id:r.tarea_id, tarea_nombre:r.tarea_nombre, familia:r.familia, unidad:r.unidad, meta:r.meta, inicio:r.inicio, fin:r.fin, confirmado_at:r.confirmado_at, fuera_de_plan:!!r.fuera_de_plan }));
+    // Cambios hechos sin señal: mandan los de este equipo y se vuelven a subir.
+    if (local && local.dirty && Array.isArray(local.filas)){ P.filas = local.filas; P.borrar = local.borrar || []; P.dirty = true; rd2PlanSave(); }
+  } catch(e){
+    if (rd2Plan !== P) return;
+    P.error = true;
+    if (local && Array.isArray(local.filas)){ P.filas = local.filas; P.borrar = local.borrar || []; P.dirty = !!local.dirty; }
+  }
+  P.cargando = false;
+  rd2PlanPaint();
+}
+function rd2PlanTouch(){
+  const P = rd2Plan; P.dirty = true;
+  try { localStorage.setItem(rd2PlanLS(P), JSON.stringify({ dirty:true, filas:P.filas, borrar:P.borrar })); } catch(e){}
+  clearTimeout(_rd2PlanT); _rd2PlanT = setTimeout(rd2PlanSave, 900);
+}
+async function rd2PlanSave(){
+  clearTimeout(_rd2PlanT);
+  const P = rd2Plan; if (!P.cod || !P.dirty) return true;
+  const quien = (currentUser && (currentUser.email || currentUser.nombre)) || null;
+  const base = `/rest/v1/plan_semanal?cod_proyecto=eq.${encodeURIComponent(P.cod)}&semana=eq.${P.semana}`;
+  try {
+    const del = P.borrar.slice();
+    if (del.length) await sbFetch(base + `&tarea_id=in.(${del.join(',')})`, { method:'DELETE', headers:{ 'Prefer':'return=minimal' } });
+    if (P.filas.length){
+      const body = P.filas.map(f => ({ cod_proyecto:P.cod, semana:P.semana, tarea_id:f.tarea_id, tarea_nombre:f.tarea_nombre, familia:f.familia || null, unidad:f.unidad || null,
+        meta:(f.meta === '' || f.meta == null) ? null : Number(f.meta), inicio:f.inicio, fin:f.fin, confirmado_at:f.confirmado_at || null, fuera_de_plan:!!f.fuera_de_plan,
+        creado_por:quien, updated_at:new Date().toISOString() }));
+      await sbFetch('/rest/v1/plan_semanal?on_conflict=cod_proyecto,semana,tarea_id', { method:'POST', headers:{ 'Prefer':'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify(body) });
+    }
+    P.borrar = P.borrar.filter(x => !del.includes(x)); P.dirty = false; P.error = false;
+    try { localStorage.setItem(rd2PlanLS(P), JSON.stringify({ dirty:false, filas:P.filas, borrar:[] })); } catch(e){}
+    if (rd2Plan === P) rd2PlanBtn();
+    return true;
+  } catch(e){ P.error = true; if (rd2Plan === P) rd2PlanBtn(); return false; }
+}
+function rd2PlanBtn(){
+  const b = document.getElementById('rd2-plan-btn'); if (!b) return;
+  const P = rd2Plan;
+  if (!P.cod){ b.className = 'off'; return; }
+  const est = rd2PlanEstado(), n = P.filas.length, rango = rd2PlanRango(P.semana);
+  const sub = P.error ? 'Sin conexión · se guardará al volver la señal' : 'Semana del ' + rango;
+  const [tit, acc] = P.cargando ? ['Plan de la semana · cargando…', '']
+    : est === 'vacio' ? ['Aún no hay plan de la semana', 'Armar plan →']
+    : est === 'confirmado' ? ['✓ Plan de la semana confirmado · ' + n + ' tarea' + (n === 1 ? '' : 's'), 'Ver →']
+    : ['Plan en borrador · ' + n + ' tarea' + (n === 1 ? '' : 's') + ' · falta confirmar', 'Seguir →'];
+  const h = `<span>${tit}<small>${sub}</small></span><u>${acc}</u>`;
+  b.className = est === 'confirmado' && !P.error ? 'ok' : '';
+  if (b.dataset.h !== h){ b.dataset.h = h; b.innerHTML = h; }
+}
+function rd2PlanPaint(){ rd2PlanBtn(); rd2PlanOv(); }
+function rd2PlanOpen(){ _rd2PlanOpen = true; _rd2PlanPick = false; rd2PlanOv(); }
+async function rd2PlanClose(){
+  _rd2PlanOpen = false; _rd2PlanPick = false;
+  if (rd2Plan.dirty) rd2PlanSave();
+  if (_rd2PlanOff){ _rd2PlanOff = 0; await rd2PlanLoad(true); }
+  rd2PlanPaint();
+}
+function rd2PlanSemana(off){ if (_rd2PlanOff === off) return; _rd2PlanOff = off; rd2PlanLoad(true); }
+// Tareas del cronograma que se pueden planificar (las manuales no tienen identificador y quedan fuera).
+function rd2PlanTareas(){ return rd2AvItems().filter(({ h }) => h.id && !h.manual); }
+function rd2PlanAdd(i){
+  const h = rdHitos[i]; if (!h || !h.id) return;
+  const P = rd2Plan; if (P.filas.some(f => f.tarea_id === h.id)) return;
+  const D = rd2PlanDias(P.semana), hoy = _rd2Iso(new Date());
+  // Semana en curso: empieza hoy si ya pasó el lunes; semana siguiente: el lunes.
+  const ini = (hoy > D[0].iso && hoy <= D[4].iso) ? hoy : D[0].iso;
+  P.filas.push({ tarea_id:h.id, tarea_nombre:h.nombre, familia:rdFamDe(h), unidad:h.es_hito ? 'hito' : (h.unidad || '%'), meta:h.es_hito ? 1 : '', inicio:ini, fin:D[4].iso, confirmado_at:null, fuera_de_plan:false });
+  P.borrar = P.borrar.filter(x => x !== h.id);
+  rd2PlanTouch(); rd2PlanPaint();
+}
+function rd2PlanDel(k){
+  const P = rd2Plan, f = P.filas[k]; if (!f) return;
+  P.filas.splice(k, 1); if (!P.borrar.includes(f.tarea_id)) P.borrar.push(f.tarea_id);
+  rd2PlanTouch(); rd2PlanPaint();
+}
+function rd2PlanMeta(k, v, el){
+  const f = rd2Plan.filas[k]; if (!f) return;
+  f.meta = v === '' ? '' : Math.max(0, parseFloat(v) || 0); f.confirmado_at = null;
+  if (el){ el.classList.toggle('falta', rd2PlanFalta(f)); el.closest('.rd2p-row')?.classList.toggle('falta', rd2PlanFalta(f)); }
+  rd2PlanTouch(); rd2PlanBtn(); rd2PlanFoot();
+}
+function rd2PlanDia(k, campo, iso){
+  const f = rd2Plan.filas[k]; if (!f) return;
+  f[campo] = iso; f.confirmado_at = null;
+  if (f.fin < f.inicio){ if (campo === 'inicio') f.fin = f.inicio; else f.inicio = f.fin; }
+  rd2PlanTouch(); rd2PlanPaint();
+}
+async function rd2PlanConfirm(){
+  const P = rd2Plan, est = rd2PlanEstado();
+  if (est === 'vacio'){ showToast('Agrega al menos una tarea al plan'); return; }
+  if (est === 'incompleto'){
+    const n = P.filas.filter(rd2PlanFalta).length;
+    showToast('Falta la meta en ' + n + ' tarea' + (n === 1 ? '' : 's') + ' · no se puede confirmar con campos vacíos', 4200);
+    document.querySelector('.rd2p-row.falta')?.scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+  const ahora = new Date().toISOString();
+  P.filas.forEach(f => { if (!f.confirmado_at) f.confirmado_at = ahora; });
+  rd2PlanTouch();
+  const ok = await rd2PlanSave();
+  showToast(ok ? 'Plan de la semana confirmado ✓' : 'Plan confirmado en este equipo · se subirá cuando vuelva la señal', 3600);
+  rd2PlanPaint();
+}
+function rd2PlanFootHTML(){
+  const est = rd2PlanEstado(), n = rd2Plan.filas.length, faltan = rd2Plan.filas.filter(rd2PlanFalta).length;
+  return est === 'confirmado'
+    ? `<button type="button" onclick="rd2PlanClose()">✓ Plan confirmado · volver al reporte</button><small>Puedes cambiarlo durante la semana; al cambiar algo se vuelve a confirmar.</small>`
+    : `<button type="button" class="${est === 'borrador' ? '' : 'no'}" onclick="rd2PlanConfirm()">Confirmar plan de la semana</button><small>${!n ? 'Agrega las tareas que se harán esta semana.' : faltan ? 'Falta la meta en ' + faltan + ' tarea' + (faltan === 1 ? '' : 's') + '.' : n + ' tarea' + (n === 1 ? '' : 's') + ' lista' + (n === 1 ? '' : 's') + ' para confirmar.'}</small>`;
+}
+function rd2PlanFoot(){ const el = document.getElementById('rd2p-foot'); if (el) el.innerHTML = rd2PlanFootHTML(); }
+function rd2PlanPickHTML(){
+  const P = rd2Plan, q = _rd2PlanQ.trim().toLowerCase(), enPlan = new Set(P.filas.map(f => f.tarea_id));
+  const T = rd2PlanTareas();
+  if (!T.length) return '<p class="rd2b-nota">Esta obra aún no tiene tareas del cronograma cargadas.</p>';
+  if (_rd2PlanFam == null && q.length < 2){
+    const fams = {}, orden = [];
+    T.forEach(({ h }) => { const f = rdFamDe(h); if (!fams[f]){ fams[f] = { n:0, p:0 }; orden.push(f); } fams[f].n++; if (enPlan.has(h.id)) fams[f].p++; });
+    orden.sort((a,b) => (a==='Hitos') - (b==='Hitos') || (a===RD_SIN_FAM) - (b===RD_SIN_FAM) || a.localeCompare(b));
+    window._rd2PFams = orden;
+    return orden.map((f, k) => `<button type="button" class="rd2p-fam rd2b-tile t${k % 4}" style="min-height:0" onclick="_rd2PlanFam=window._rd2PFams[${k}];rd2PlanOv()"><span>${_rd2E(f)}</span><small>${fams[f].p ? '✓ ' + fams[f].p + ' en el plan · ' : ''}${fams[f].n} tareas ›</small></button>`).join('');
+  }
+  const ops = T.filter(({ h }) => (_rd2PlanFam == null || rdFamDe(h) === _rd2PlanFam) && (!q || (h.nombre||'').toLowerCase().includes(q)));
+  if (!ops.length) return '<p class="rd2b-nota">Ninguna tarea con esa palabra.</p>';
+  return ops.slice(0, 60).map(({ h, i }) => {
+    const ya = enPlan.has(h.id);
+    const det = h.es_hito ? 'Hito' : h.unidad ? 'faltan ' + rdNum(Math.max(0, (h.cant_total||0) - (h.cant_actual||0))) + ' ' + _rd2E(h.unidad) + ' · ' + Math.round(h.pct_actual||0) + '% hecho' : Math.round(h.pct_actual||0) + '% hecho';
+    return `<button type="button" class="rd2b-op${ya ? ' on' : ''}" onclick="${ya ? `rd2PlanDel(rd2Plan.filas.findIndex(f=>f.tarea_id==='${h.id}'))` : `rd2PlanAdd(${i})`}"><div><b>${_rd2E(h.nombre)}</b><small>${det}${_rd2PlanFam == null ? ' · ' + _rd2E(rdFamDe(h)) : ''}</small></div><span>${ya ? '✓' : '＋'}</span></button>`;
+  }).join('') + (ops.length > 60 ? `<p class="rd2b-nota">Hay ${ops.length - 60} más: escribe otra palabra para afinar.</p>` : '');
+}
+function rd2PlanOv(){
+  const ov = document.getElementById('rd2-plan-ov'); if (!ov) return;
+  if (!_rd2PlanOpen){ ov.innerHTML = ''; return; }
+  const P = rd2Plan, D = P.semana ? rd2PlanDias(P.semana) : [], n = P.filas.length;
+  const sc = ov.querySelector('.rd2p-sc'), y = sc ? sc.scrollTop : 0;
+  const filas = P.filas.map((f, k) => {
+    const falta = rd2PlanFalta(f), u = f.unidad === 'hito' ? '' : _rd2E(f.unidad || '');
+    const chips = campo => D.map(d => `<button type="button" class="${f[campo] === d.iso ? 'on' : (d.iso > f.inicio && d.iso < f.fin ? 'rng' : '')}" onclick="rd2PlanDia(${k},'${campo}','${d.iso}')">${d.l}<b>${d.n}</b></button>`).join('');
+    return `<div class="rd2p-row${falta ? ' falta' : ''}"><h4><span>${_rd2E(f.tarea_nombre)}</span><button type="button" title="Quitar del plan" onclick="rd2PlanDel(${k})">✕</button></h4><small>${_rd2E(f.familia || '')}</small>
+      ${f.unidad === 'hito' ? '' : `<div class="rd2p-meta"><label>Meta de la semana</label><input type="number" inputmode="decimal" step="any" min="0" class="${falta ? 'falta' : ''}" placeholder="0" value="${f.meta === '' || f.meta == null ? '' : f.meta}" oninput="rd2PlanMeta(${k},this.value,this)"><em>${u}</em></div>`}
+      <div class="rd2p-d"><label>Empieza</label>${chips('inicio')}</div>
+      <div class="rd2p-d fin"><label>Termina</label>${chips('fin')}</div></div>`;
+  }).join('');
+  let pick = '';
+  if (_rd2PlanPick){
+    pick = `<div class="rd2p-pk" onclick="if(event.target===this){_rd2PlanPick=false;rd2PlanOv()}"><div class="rd2b-sh"><h3>${_rd2PlanFam == null ? 'Agregar tareas al plan' : _rd2E(_rd2PlanFam)}<button type="button" onclick="${_rd2PlanFam == null ? '_rd2PlanPick=false' : '_rd2PlanFam=null'};_rd2PlanQ='';rd2PlanOv()">${_rd2PlanFam == null ? '✕' : '←'}</button></h3>
+      <input id="rd2p-q" type="search" autocomplete="off" placeholder="${_rd2PlanFam == null ? 'Buscar por nombre en toda la obra…' : 'Buscar en esta familia…'}" value="${_rd2E(_rd2PlanQ)}" oninput="_rd2PlanQ=this.value;document.getElementById('rd2p-list').innerHTML=rd2PlanPickHTML()">
+      <div id="rd2p-list">${rd2PlanPickHTML()}</div>
+      <button type="button" class="rd2p-listo" onclick="_rd2PlanPick=false;_rd2PlanFam=null;_rd2PlanQ='';rd2PlanOv()">Listo · ${n} tarea${n === 1 ? '' : 's'} en el plan</button></div></div>`;
+  }
+  ov.innerHTML = `<div class="rd2p-ov"><div class="rd2p" style="position:relative">
+    <div class="rd2p-sc">
+      <button type="button" class="x" onclick="rd2PlanClose()">← Volver al reporte</button>
+      <div class="rd2p-sem"><button type="button" class="${_rd2PlanOff === 0 ? 'on' : ''}" onclick="rd2PlanSemana(0)">Esta semana</button><button type="button" class="${_rd2PlanOff === 1 ? 'on' : ''}" onclick="rd2PlanSemana(1)">Semana que viene</button></div>
+      <div class="rd2b-big" style="margin-top:14px"><small>Plan de la semana · ${P.semana ? rd2PlanRango(P.semana) : ''}</small><h2>${P.cargando ? '…' : n}<em>tarea${n === 1 ? '' : 's'} planificada${n === 1 ? '' : 's'}</em></h2></div>
+      ${P.error ? '<p class="rd2b-vac" style="margin-top:8px;color:#F5A524;opacity:1">Sin conexión: los cambios quedan en este equipo y se suben cuando vuelva la señal.</p>' : ''}
+      <button type="button" class="rd2p-add" onclick="_rd2PlanPick=true;_rd2PlanFam=null;_rd2PlanQ='';rd2PlanOv()">＋ Agregar tareas</button>
+      ${filas || (P.cargando ? '' : '<p class="rd2b-vac">Elige las tareas que se harán de lunes a viernes. A cada una ponle su meta y cuándo empieza y termina.</p>')}
+    </div>
+    <div class="rd2p-foot" id="rd2p-foot">${rd2PlanFootHTML()}</div>${pick}</div></div>`;
+  const sc2 = ov.querySelector('.rd2p-sc'); if (sc2) sc2.scrollTop = y;
 }
 function rdHitoCardHTML(h, i, cuentan){
   {
@@ -21582,5 +21821,6 @@ let _dashSources = null;
 </script>
 <script src="js/chatbot.js?v=20260607a"></script>
 <div id="rd2-ov"></div>
+<div id="rd2-plan-ov"></div>
 </body>
 </html>
