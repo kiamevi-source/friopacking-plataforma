@@ -3658,6 +3658,31 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2 [data-rd2="cierre"] .rd2-ev-h{color:#fff;opacity:.85;}
 .rd2 [data-rd2="cierre"] .rd-ev-empty{color:#BFD9F5;}
 .rd2 .rd2-firma{background:#fff;color:#102267;border-radius:18px;padding:14px;}
+/* Selector de tipo y pestañas en una franja delgada; cuenta regresiva protagonista */
+.rd2 .rd-tipos{flex-wrap:nowrap;justify-content:flex-start;gap:6px;overflow-x:auto;background:#102267;border-radius:16px;padding:6px;margin-bottom:8px !important;-webkit-overflow-scrolling:touch;}
+.rd2 .rd-tipo-btn{flex:1 0 auto;min-width:0;max-width:none;padding:9px 12px;gap:7px;border:none;border-radius:11px;background:rgba(255,255,255,.12);box-shadow:none;transform:none !important;justify-content:center;}
+.rd2 .rd-tipo-btn .ic{width:auto;height:auto;background:none !important;color:#fff;}
+.rd2 .rd-tipo-btn .ic .ri{width:15px;height:15px;}
+.rd2 .rd-tipo-btn .tt span{display:none;}
+.rd2 .rd-tipo-btn .tt b{color:#fff;font-size:12.5px;white-space:nowrap;}
+.rd2 .rd-tipo-btn.on{background:#00CFE8;}
+.rd2 .rd-tipo-btn.on .tt b,.rd2 .rd-tipo-btn.on .ic{color:#102267;}
+.rd2 .rd-modes{display:flex;gap:0;padding:0;background:none;border:none;box-shadow:none;border-radius:0;border-bottom:2px solid #D5DBEA;margin:0 0 10px;backdrop-filter:none;}
+.rd2 .rd-mode-btn{flex:1;justify-content:center;border-radius:0;padding:8px 6px;font-size:12.5px;background:none !important;box-shadow:none !important;color:#6B76A0 !important;border-bottom:3px solid transparent;margin-bottom:-2px;}
+.rd2 .rd-mode-btn.on{color:#102267 !important;border-bottom-color:#007BDF;}
+.rd2 .rd-hero-l{flex:1;min-width:0;}
+.rd2 .rd-mode-btn{white-space:nowrap;}
+#rd2-cd{display:none;}
+.rd2 #rd2-cd{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1;flex:none;min-width:104px;border-radius:16px;padding:8px 14px;background:#00CFE8;color:#102267;text-align:center;}
+.rd2 #rd2-cd:empty{display:none;}
+.rd2 #rd2-cd b{font-size:38px;font-weight:900;line-height:1;letter-spacing:-.02em;}
+.rd2 #rd2-cd span{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-top:2px;}
+.rd2 #rd2-cd i{display:block;width:100%;height:5px;border-radius:5px;background:rgba(16,34,103,.2);margin-top:6px;overflow:hidden;}
+.rd2 #rd2-cd i u{display:block;height:100%;background:#102267;border-radius:5px;}
+.rd2 #rd2-cd.am{background:#F5A524;}
+.rd2 #rd2-cd.rj{background:#E5484D;color:#fff;}
+.rd2 #rd2-cd.rj i{background:rgba(255,255,255,.3);}.rd2 #rd2-cd.rj i u{background:#fff;}
+@media(max-width:560px){ .rd2 #rd2-cd{min-width:86px;padding:8px 10px;} .rd2 #rd2-cd b{font-size:32px;} .rd2 .rd-ring{display:none;} }
 /* Avance con color: familias, buscador, tareas reportadas en turquesa */
 .rd2 [data-rd2="avance"] .rd-fam-chip{border:2px solid #9CCBF2;background:#EAF9FF;color:#102267;font-weight:800;}
 .rd2 [data-rd2="avance"] .rd-fam-chip.on{background:#007BDF;border-color:#007BDF;color:#fff;}
@@ -4365,6 +4390,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
             <div class="rd-status ok" id="rd-status"><span class="dot"></span> <span id="rd-status-txt">Operación normal</span></div>
             <input type="text" id="rd-jornada-motivo" class="rd-v1" placeholder="Motivo variación de jornada (si aplica)" style="margin-top:2px;border:none;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;color:#fff;font-size:11.5px;width:100%;max-width:340px;">
           </div>
+          <div id="rd2-cd"></div>
           <div class="rd-ring">
             <svg viewBox="0 0 120 120">
               <defs><linearGradient id="rdRingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a5b4fc"/></linearGradient></defs>
@@ -5120,11 +5146,19 @@ function rd2Refresh(){
   // días que faltan para el fin de la obra
   try {
     const fin = currentProyecto && (currentProyecto.finReal || currentProyecto.finCont);
-    const el = g('rd2-dias');
+    const el = g('rd2-cd');
     if (el){
-      if (fin){ const d = Math.ceil((new Date(String(fin).slice(0,10) + 'T12:00:00') - new Date()) / 86400000);
-        el.textContent = d >= 0 ? ' · faltan ' + d + ' días' : ' · ' + (-d) + ' días sobre la fecha de fin'; }
-      else el.textContent = '';
+      let h = '', cls = '';
+      if (fin){
+        const F = s => new Date(String(s).slice(0,10) + 'T12:00:00');
+        const d = Math.ceil((F(fin) - new Date()) / 86400000);
+        const ini = currentProyecto.iniReal || currentProyecto.iniCont;
+        let pct = null;
+        if (ini){ const tot = F(fin) - F(ini); if (tot > 0) pct = Math.max(0, Math.min(100, (new Date() - F(ini)) / tot * 100)); }
+        cls = d < 0 ? 'rj' : d <= 15 ? 'am' : '';
+        h = `<b>${Math.abs(d)}</b><span>${d < 0 ? 'días de atraso' : d === 0 ? 'hoy es la entrega' : d === 1 ? 'día para la entrega' : 'días para la entrega'}</span>${pct != null ? `<i title="Plazo transcurrido"><u style="width:${pct.toFixed(0)}%"></u></i>` : ''}`;
+      }
+      if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; el.className = cls; }
     }
   } catch(e){}
   // franja de novedades
