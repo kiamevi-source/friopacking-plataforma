@@ -5,7 +5,7 @@ fuente de verdad: los datos del mapa viven en el bloque `const MAPA` que está a
 inicio del `<script>`. Si cambia el flujo, se edita ahí, en el **mismo commit**
 que el código. Este documento es la letra chica que no cabe en el dibujo.
 
-Última revisión: **9 de noviembre de 2026**
+Última revisión: **7 de diciembre de 2026**
 
 ---
 
@@ -599,4 +599,5 @@ La instancia Contratas no tiene tareas programadas: se conecta en vivo a PMO.
 - Hito 2: el reporte se llena en cuatro pasos con color (Gente → Avance → Fotos → Cierre). Restricciones, Visita, Fecha de fin, Valorización (solo si falta la proyección del mes), Planos, Requerimientos y Equipos pasan a una franja de novedades que abre cada tarjeta a pedido. Fotos: un solo grupo, de 1 a 5 por reporte. No cambia qué se guarda ni el modo sin señal.
 - Estilo «tableros de color» (maqueta B, 7-dic-2026): fondo marino, una cosa por pantalla. Avance = familias como botones → lista o búsqueda → una tarea a pantalla completa. Cabecera en una línea con la cuenta regresiva de días para la entrega. Sin el indicador «Reporte llenado».
 - Hito 3 · Plan de la semana: botón sobre la franja de novedades que abre el plan de lunes a viernes. El supervisor elige tareas del cronograma y a cada una le pone meta de metrado, día en que empieza y día en que termina; no se confirma con metas vacías. Se puede armar «Esta semana» o «Semana que viene» y cambiar a mitad de semana (vuelve a pedir confirmación). Vive en la tabla `plan_semanal` de Supervisor (una fila por obra + lunes + tarea; RLS con `tiene_acceso` / `tiene_lectura`, sin acceso anónimo). Sin señal queda en `localStorage` (`fp_rd2_plan_<cod>_<lunes>`) y se sube al volver. El diario todavía NO se filtra por el plan: eso es el Hito 4.
+- Hito 4 · El diario sale del plan: si la semana del reporte tiene plan (`plan_semanal`), el paso Avance muestra solo esas tareas — «Plan de hoy» (las que caen en la fecha del reporte) y «Otros días de esta semana». Cualquier otra tarea entra por «＋ Tarea fuera de plan» y queda escrita en `plan_semanal` con `fuera_de_plan = true` (no cuenta como planificada ni bloquea la confirmación; si se quita el avance el mismo día, la fila se borra). Sin plan esa semana, el Avance sigue con las familias de siempre. Las tareas manuales no tienen identificador y no se registran en el plan. El personal ya llega cargado del último reporte enviado (`rdEspLoad`).
 

@@ -3592,6 +3592,18 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2b-dn small{font-size:11.5px;opacity:.85;}
 .rd2b-dn strong{color:#00CFE8;font-size:15px;white-space:nowrap;}
 .rd2b-vac{opacity:.75;font-size:13.5px;font-weight:600;}
+.rd2b-pl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-family:inherit;color:#fff;background:#007BDF;border:none;border-radius:16px;padding:13px 14px;margin-bottom:8px;cursor:pointer;}
+.rd2b-pl div{flex:1;min-width:0;}
+.rd2b-pl b{display:block;font-size:15px;line-height:1.25;}
+.rd2b-pl small{font-size:12px;opacity:.9;font-weight:600;}
+.rd2b-pl strong{font-size:15px;white-space:nowrap;}
+.rd2b-pl.on{background:#39C1AD;color:#102267;}
+.rd2b-pl.otro{background:rgba(255,255,255,.12);}
+.rd2b-pl.otro.on{background:rgba(57,193,173,.22);color:#fff;box-shadow:inset 0 0 0 1.5px #39C1AD;}
+.rd2b-fuera{display:block;width:100%;border:1.5px dashed #F5A524;border-radius:16px;background:rgba(245,165,36,.12);color:#F5A524;font-family:inherit;font-size:14.5px;font-weight:800;padding:13px 16px;cursor:pointer;margin:6px 0 2px;}
+.rd2b-dn.fuera{background:rgba(245,165,36,.16);border-color:#F5A524;}
+.rd2b-dn.fuera strong{color:#F5A524;}
+.rd2p-row.fuera{border-left-color:#F5A524;}
 .rd2b-mas{border:none;background:none;color:#9CCBF2;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:0;margin-top:10px;}
 .rd2b-ov{position:fixed;inset:0;z-index:99990;background:rgba(6,12,40,.62);display:flex;align-items:flex-end;justify-content:center;}
 .rd2b-sh{background:#fff;color:#102267;width:100%;max-width:560px;max-height:86vh;border-radius:26px 26px 0 0;padding:16px;overflow-y:auto;}
@@ -10925,6 +10937,39 @@ function rd2AvItems(){
   const cuentan = rdTareasQueCuentan();
   return rdHitos.map((h, i) => ({ h, i })).filter(({ h }) => h.manual || h.es_hito || cuentan.includes(h) || h.unidad || h.costo > 0);
 }
+// 2.0 · Hito 4 · El diario sale del plan: si la semana del reporte tiene plan, el Avance muestra
+// solo esas tareas. Lo demás entra como «fuera de plan» y queda marcado en plan_semanal.
+let _rd2Fuera = false;
+function rd2AvPlan(){
+  try {
+    const P = rd2Plan, hoy = rdHoyISO();
+    if (!P || !P.cod || !P.semana || P.cargando) return null;
+    const dom = new Date(P.semana + 'T12:00:00'); dom.setDate(dom.getDate() + 6);
+    if (hoy < P.semana || hoy > _rd2Iso(dom)) return null;
+    const idx = {}; rdHitos.forEach((h, i) => { if (h.id) idx[h.id] = i; });
+    const filas = P.filas.filter(f => !f.fuera_de_plan && idx[f.tarea_id] != null).map(f => ({ f, i:idx[f.tarea_id], h:rdHitos[idx[f.tarea_id]], hoy:f.inicio <= hoy && hoy <= f.fin }));
+    return filas.length ? { filas, ids:new Set(filas.map(x => x.f.tarea_id)), hoy } : null;
+  } catch(e){ return null; }
+}
+function rd2AvSyncFuera(){
+  try {
+    const pl = rd2AvPlan(); if (!pl) return;
+    const P = rd2Plan, hoy = pl.hoy; let ch = false;
+    rd2AvItems().forEach(({ h }) => {
+      if (!h.id || h.manual || pl.ids.has(h.id)) return;
+      const k = P.filas.findIndex(f => f.tarea_id === h.id), r = rd2AvRep(h);
+      if (r && k < 0){
+        P.filas.push({ tarea_id:h.id, tarea_nombre:h.nombre, familia:rdFamDe(h), unidad:h.es_hito ? 'hito' : (h.unidad || '%'), meta:null, inicio:hoy, fin:hoy, confirmado_at:new Date().toISOString(), fuera_de_plan:true });
+        P.borrar = P.borrar.filter(x => x !== h.id); ch = true;
+      } else if (r && k >= 0 && P.filas[k].fuera_de_plan && P.filas[k].fin < hoy){ P.filas[k].fin = hoy; ch = true; }
+      else if (!r && k >= 0 && P.filas[k].fuera_de_plan && P.filas[k].inicio === hoy){
+        P.filas.splice(k, 1); if (!P.borrar.includes(h.id)) P.borrar.push(h.id); ch = true;
+      }
+    });
+    if (ch) rd2PlanTouch();
+  } catch(e){}
+}
+function rd2AvFuera(){ _rd2Fuera = true; _rd2Fam = null; _rd2Q = ''; _rd2Sheet = true; _rd2Sel = null; rd2AvOverlay(); }
 function rd2AvRep(h){ return h.unidad && !h.es_hito ? (!!h.tocado && !!h.hoy_cant) : (!!h.tocado && (h.pct_nuevo||0) !== (h.pct_actual||0)); }
 function rd2AvHoyTxt(h){ return h.es_hito ? ((h.pct_nuevo||0) >= 100 ? 'Cumplido' : 'Pendiente') : h.unidad ? (rdModoPartida ? 'va ' + rdNum(Math.max(0,(h.cant_actual||0)+(h.hoy_cant||0))) : '+' + rdNum(h.hoy_cant)) + ' ' + _rd2E(h.unidad) : (h.pct_nuevo||0) + '%'; }
 function rd2AvRender(){
@@ -10938,17 +10983,34 @@ function rd2AvRender(){
   const real = parseFloat(document.getElementById('rd-real')?.value) || 0;
   const hoy$ = (document.getElementById('rd-monto-hoy')?.textContent || '').trim();
   const sub = rep.length ? (hoy$ && hoy$ !== '+$0' ? '▲ hoy ' + _rd2E(hoy$) : '▲ ' + rep.length + ' tarea' + (rep.length === 1 ? '' : 's') + ' hoy') : 'sin cambios hoy';
+  const pl = rd2AvPlan();
+  let cuerpo;
+  if (pl){
+    const D = ['dom','lun','mar','mié','jue','vie','sáb'];
+    const fila = (x, otro) => { const r = rd2AvRep(x.h), u = x.f.unidad === 'hito' ? '' : _rd2E(x.f.unidad || ''), d = new Date(x.f.fin + 'T12:00:00');
+      return `<button type="button" class="rd2b-pl${otro ? ' otro' : ''}${r ? ' on' : ''}" onclick="rd2AvSel(${x.i})"><div><b>${_rd2E(x.h.nombre)}</b><small>${x.f.unidad === 'hito' ? 'Hito' : 'Meta ' + rdNum(x.f.meta) + ' ' + u} · ${otro && x.f.inicio > pl.hoy ? 'empieza ' + D[new Date(x.f.inicio + 'T12:00:00').getDay()] : 'hasta ' + D[d.getDay()] + ' ' + d.getDate()}</small></div><strong>${r ? '✓ ' + rd2AvHoyTxt(x.h) : '›'}</strong></button>`; };
+    const hoyF = pl.filas.filter(x => x.hoy), otras = pl.filas.filter(x => !x.hoy);
+    const fuera = rep.filter(({ h }) => !pl.ids.has(h.id));
+    const hechas = hoyF.filter(x => rd2AvRep(x.h)).length;
+    cuerpo = `<div class="rd2b-lbl">Plan de hoy · ${hechas} de ${hoyF.length}</div>
+    ${hoyF.map(x => fila(x, false)).join('') || '<p class="rd2b-vac">El plan no tiene tareas para hoy.</p>'}
+    ${otras.length ? `<div class="rd2b-lbl">Otros días de esta semana · ${otras.length}</div>${otras.map(x => fila(x, true)).join('')}` : ''}
+    ${fuera.length ? `<div class="rd2b-lbl">Fuera de plan · ${fuera.length}</div>${fuera.map(({ h, i }) => `<button type="button" class="rd2b-dn fuera" onclick="rd2AvSel(${i})"><div><b>${_rd2E(h.nombre)}</b><small>${_rd2E(rdFamDe(h))}</small></div><strong>${rd2AvHoyTxt(h)}</strong></button>`).join('')}` : ''}
+    <button type="button" class="rd2b-fuera" onclick="rd2AvFuera()">＋ Tarea fuera de plan</button>`;
+  } else {
+    cuerpo = `<div class="rd2b-lbl">¿En qué se trabajó hoy?</div>
+    <button type="button" class="rd2b-find" onclick="rd2AvOpen(null)">🔍 Buscar una tarea por nombre…</button>
+    <div class="rd2b-tiles">${orden.map((f, k) => `<button type="button" class="rd2b-tile t${k % 4}" onclick="rd2AvOpen(${k})"><b>${_rd2E(f)}</b><small>${fams[f].n} tarea${fams[f].n === 1 ? '' : 's'}</small>${fams[f].hoy ? `<u>✓ ${fams[f].hoy}</u>` : ''}</button>`).join('')}</div>
+    <div class="rd2b-lbl">Reportado hoy · ${rep.length}</div>
+    ${rep.map(({ h, i }) => `<button type="button" class="rd2b-dn" onclick="rd2AvSel(${i})"><div><b>${_rd2E(h.nombre)}</b><small>${_rd2E(rdFamDe(h))}</small></div><strong>${rd2AvHoyTxt(h)}</strong></button>`).join('') || '<p class="rd2b-vac">Toca una familia o busca una tarea para empezar.</p>'}`;
+  }
   m.innerHTML = !items.length
     ? `<div class="rd2b-big"><small>Avance de la obra</small><h2>${real.toFixed(1)}%</h2></div><p class="rd2b-vac" style="margin-top:14px">Esta obra aún no tiene tareas del cronograma. Importa el Gantt o agrega una tarea manual en «Más opciones».</p><button type="button" class="rd2b-mas" onclick="rd2AvMas(this)">Más opciones</button>`
     : `<div class="rd2b-top"><div class="rd2b-big"><small>Avance de la obra</small><h2>${real.toFixed(1)}%<em>${sub}</em></h2></div>
       ${(rdModoPartida || rdPartidaDisponible) ? `<button type="button" class="rd2b-pp${rdModoPartida ? ' on' : ''}" onclick="rd2AvPartida()">${rdModoPartida ? '✓ Punto de partida activo' : 'Punto de partida'}</button>` : ''}</div>
     ${rdModoPartida ? '<div class="rd2b-ppn">Estás cargando lo <b>acumulado a la fecha</b>: en cada tarea escribe cuánto lleva en total. No cuenta como trabajo de hoy. Toca el botón otra vez para volver a reportar solo lo de hoy.</div>' : ''}
     <div class="rd2b-meter"><i style="width:${Math.max(0, Math.min(100, real))}%"></i></div>
-    <div class="rd2b-lbl">¿En qué se trabajó hoy?</div>
-    <button type="button" class="rd2b-find" onclick="rd2AvOpen(null)">🔍 Buscar una tarea por nombre…</button>
-    <div class="rd2b-tiles">${orden.map((f, k) => `<button type="button" class="rd2b-tile t${k % 4}" onclick="rd2AvOpen(${k})"><b>${_rd2E(f)}</b><small>${fams[f].n} tarea${fams[f].n === 1 ? '' : 's'}</small>${fams[f].hoy ? `<u>✓ ${fams[f].hoy}</u>` : ''}</button>`).join('')}</div>
-    <div class="rd2b-lbl">Reportado hoy · ${rep.length}</div>
-    ${rep.map(({ h, i }) => `<button type="button" class="rd2b-dn" onclick="rd2AvSel(${i})"><div><b>${_rd2E(h.nombre)}</b><small>${_rd2E(rdFamDe(h))}</small></div><strong>${rd2AvHoyTxt(h)}</strong></button>`).join('') || '<p class="rd2b-vac">Toca una familia o busca una tarea para empezar.</p>'}
+    ${cuerpo}
     <button type="button" class="rd2b-mas" onclick="rd2AvMas(this)">${document.querySelector('[data-rd2="avance"]')?.classList.contains('rd2-mas') ? 'Ocultar opciones' : 'Más opciones · planificado, montos, punto de partida'}</button>`;
   rd2AvOverlay();
 }
@@ -10958,13 +11020,22 @@ function rd2AvPartida(){
   rdTogglePartida(on);   // vuelve a pintar la lista y este tablero
 }
 function rd2AvMas(btn){ const c = btn.closest('.rd-card'); c.classList.toggle('rd2-mas'); rd2AvRender(); }
-function rd2AvOpen(k){ _rd2Fam = (k == null) ? null : (window._rd2Fams || [])[k]; _rd2Q = ''; _rd2Sheet = true; _rd2Sel = null; rd2AvOverlay(); if (k == null) setTimeout(() => document.getElementById('rd2b-q')?.focus(), 60); }
-function rd2AvClose(){ _rd2Sheet = false; _rd2Sel = null; rd2AvOverlay(); }
+function rd2AvOpen(k){ _rd2Fuera = false; _rd2Fam = (k == null) ? null : (window._rd2Fams || [])[k]; _rd2Q = ''; _rd2Sheet = true; _rd2Sel = null; rd2AvOverlay(); if (k == null) setTimeout(() => document.getElementById('rd2b-q')?.focus(), 60); }
+function rd2AvClose(){ _rd2Fuera = false; _rd2Sheet = false; _rd2Sel = null; rd2AvOverlay(); }
 function rd2AvSel(i){ _rd2Sel = i; rd2AvOverlay(); }
 function rd2AvListHTML(){
   const q = _rd2Q.trim().toLowerCase();
+  const pl = _rd2Fuera ? rd2AvPlan() : null;
+  const todas = rd2AvItems().filter(({ h }) => !pl || !pl.ids.has(h.id));
+  if (_rd2Fuera && _rd2Fam == null && q.length < 2){
+    const fams = {}, orden = [];
+    todas.forEach(({ h }) => { const f = rdFamDe(h); if (!fams[f]){ fams[f] = 0; orden.push(f); } fams[f]++; });
+    orden.sort((a,b) => (a==='Hitos') - (b==='Hitos') || (a===RD_SIN_FAM) - (b===RD_SIN_FAM) || a.localeCompare(b));
+    window._rd2FFams = orden;
+    return orden.map((f, k) => `<button type="button" class="rd2p-fam rd2b-tile t${k % 4}" style="min-height:0" onclick="_rd2Fam=window._rd2FFams[${k}];rd2AvOverlay()"><span>${_rd2E(f)}</span><small>${fams[f]} tareas ›</small></button>`).join('') || '<p class="rd2b-nota">No hay más tareas en el cronograma.</p>';
+  }
   if (_rd2Fam == null && q.length < 2) return '<p class="rd2b-nota">Escribe al menos 2 letras del nombre de la tarea.</p>';
-  const ops = rd2AvItems().filter(({ h }) => (_rd2Fam == null || rdFamDe(h) === _rd2Fam) && (!q || (h.nombre||'').toLowerCase().includes(q)));
+  const ops = todas.filter(({ h }) => (_rd2Fam == null || rdFamDe(h) === _rd2Fam) && (!q || (h.nombre||'').toLowerCase().includes(q)));
   if (!ops.length) return '<p class="rd2b-nota">Ninguna tarea con esa palabra.</p>';
   return ops.slice(0, 60).map(({ h, i }) => {
     const det = h.es_hito ? 'Hito · ' + ((h.pct_nuevo||0) >= 100 ? 'cumplido' : 'pendiente')
@@ -10996,12 +11067,12 @@ function rd2AvOverlay(){
         <div class="rd2b-prog"><span id="rd2b-p"></span><i><u id="rd2b-pb"></u></i></div>
         <button type="button" class="rd2b-go" onclick="rd2AvSave()">✓ Guardar y volver</button>`;
     }
-    ov.innerHTML = `<div class="rd2b-ov"><div class="rd2b-focus"><button type="button" class="x" onclick="_rd2Sel=null;rd2AvOverlay()">← Volver</button><small class="f">${_rd2E(rdFamDe(h))}</small><h2>${_rd2E(h.nombre)}</h2>${cuerpo}</div></div>`;
+    ov.innerHTML = `<div class="rd2b-ov"><div class="rd2b-focus"><button type="button" class="x" onclick="_rd2Sel=null;rd2AvOverlay()">← Volver</button><small class="f">${_rd2E(rdFamDe(h))}${(() => { const pl = rd2AvPlan(); if (!pl) return ''; const x = pl.filas.find(x => x.i === i); return x ? ' · del plan' + (x.f.unidad === 'hito' ? '' : ' · meta de la semana ' + rdNum(x.f.meta) + ' ' + _rd2E(x.f.unidad || '')) : ' · <b style="color:#F5A524">fuera de plan</b>'; })()}</small><h2>${_rd2E(h.nombre)}</h2>${cuerpo}</div></div>`;
     rd2AvProg();
     return;
   }
   if (_rd2Sheet){
-    ov.innerHTML = `<div class="rd2b-ov" onclick="if(event.target===this)rd2AvClose()"><div class="rd2b-sh"><h3>${_rd2Fam == null ? 'Buscar tarea' : _rd2E(_rd2Fam)}<button type="button" onclick="rd2AvClose()">✕</button></h3>
+    ov.innerHTML = `<div class="rd2b-ov" onclick="if(event.target===this)rd2AvClose()"><div class="rd2b-sh"><h3>${_rd2Fam == null ? (_rd2Fuera ? 'Tarea fuera de plan' : 'Buscar tarea') : _rd2E(_rd2Fam)}<button type="button" onclick="${_rd2Fuera && _rd2Fam != null ? "_rd2Fam=null;_rd2Q='';rd2AvOverlay()" : 'rd2AvClose()'}">${_rd2Fuera && _rd2Fam != null ? '←' : '✕'}</button></h3>
       <input id="rd2b-q" type="search" autocomplete="off" placeholder="${_rd2Fam == null ? 'Nombre de la tarea…' : 'Buscar en esta familia…'}" value="${_rd2E(_rd2Q)}" oninput="_rd2Q=this.value;document.getElementById('rd2b-list').innerHTML=rd2AvListHTML()">
       <div id="rd2b-list">${rd2AvListHTML()}</div></div></div>`;
     return;
@@ -11023,7 +11094,8 @@ function rd2AvSave(){
   rd2AvDone();
 }
 function rd2AvDone(){
-  _rd2Sel = null; _rd2Sheet = false;
+  _rd2Sel = null; _rd2Sheet = false; _rd2Fuera = false;
+  rd2AvSyncFuera();
   renderHitos();
   if (typeof scheduleAutosave === 'function') scheduleAutosave();
   if (typeof rd2Refresh === 'function') rd2Refresh();
@@ -11041,9 +11113,10 @@ function rd2PlanDias(semana){ const l = new Date(semana + 'T12:00:00'); return [
 function rd2PlanRango(semana){ const D = rd2PlanDias(semana); return 'lun ' + D[0].n + (D[0].m !== D[4].m ? ' ' + D[0].m : '') + ' – vie ' + D[4].n + ' ' + D[4].m; }
 function rd2PlanCod(){ return (typeof rdCodReporte === 'function' && rdCodReporte()) || (currentProyecto && currentProyecto.cod) || ''; }
 function rd2PlanLS(P){ P = P || rd2Plan; return 'fp_rd2_plan_' + P.cod + '_' + P.semana; }
-function rd2PlanFalta(f){ return f.unidad !== 'hito' && !(Number(f.meta) > 0); }
+function rd2PlanFalta(f){ return !f.fuera_de_plan && f.unidad !== 'hito' && !(Number(f.meta) > 0); }
+function rd2PlanN(){ return rd2Plan.filas.filter(f => !f.fuera_de_plan).length; }
 function rd2PlanEstado(){
-  const F = rd2Plan.filas;
+  const F = rd2Plan.filas.filter(f => !f.fuera_de_plan);
   if (!F.length) return 'vacio';
   if (F.some(rd2PlanFalta)) return 'incompleto';
   return F.every(f => f.confirmado_at) ? 'confirmado' : 'borrador';
@@ -11100,7 +11173,7 @@ function rd2PlanBtn(){
   const b = document.getElementById('rd2-plan-btn'); if (!b) return;
   const P = rd2Plan;
   if (!P.cod){ b.className = 'off'; return; }
-  const est = rd2PlanEstado(), n = P.filas.length, rango = rd2PlanRango(P.semana);
+  const est = rd2PlanEstado(), n = rd2PlanN(), rango = rd2PlanRango(P.semana);
   const sub = P.error ? 'Sin conexión · se guardará al volver la señal' : 'Semana del ' + rango;
   const [tit, acc] = P.cargando ? ['Plan de la semana · cargando…', '']
     : est === 'vacio' ? ['Aún no hay plan de la semana', 'Armar plan →']
@@ -11110,7 +11183,7 @@ function rd2PlanBtn(){
   b.className = est === 'confirmado' && !P.error ? 'ok' : '';
   if (b.dataset.h !== h){ b.dataset.h = h; b.innerHTML = h; }
 }
-function rd2PlanPaint(){ rd2PlanBtn(); rd2PlanOv(); }
+function rd2PlanPaint(){ rd2PlanBtn(); rd2PlanOv(); try { if (!_rd2PlanOpen) rd2AvRender(); } catch(e){} }
 function rd2PlanOpen(){ _rd2PlanOpen = true; _rd2PlanPick = false; rd2PlanOv(); }
 async function rd2PlanClose(){
   _rd2PlanOpen = false; _rd2PlanPick = false;
@@ -11123,7 +11196,8 @@ function rd2PlanSemana(off){ if (_rd2PlanOff === off) return; _rd2PlanOff = off;
 function rd2PlanTareas(){ return rd2AvItems().filter(({ h }) => h.id && !h.manual); }
 function rd2PlanAdd(i){
   const h = rdHitos[i]; if (!h || !h.id) return;
-  const P = rd2Plan; if (P.filas.some(f => f.tarea_id === h.id)) return;
+  const P = rd2Plan, ya = P.filas.findIndex(f => f.tarea_id === h.id);
+  if (ya >= 0){ if (!P.filas[ya].fuera_de_plan) return; P.filas.splice(ya, 1); }   // estaba «fuera de plan»: pasa al plan
   const D = rd2PlanDias(P.semana), hoy = _rd2Iso(new Date());
   // Semana en curso: empieza hoy si ya pasó el lunes; semana siguiente: el lunes.
   const ini = (hoy > D[0].iso && hoy <= D[4].iso) ? hoy : D[0].iso;
@@ -11165,14 +11239,14 @@ async function rd2PlanConfirm(){
   rd2PlanPaint();
 }
 function rd2PlanFootHTML(){
-  const est = rd2PlanEstado(), n = rd2Plan.filas.length, faltan = rd2Plan.filas.filter(rd2PlanFalta).length;
+  const est = rd2PlanEstado(), n = rd2PlanN(), faltan = rd2Plan.filas.filter(rd2PlanFalta).length;
   return est === 'confirmado'
     ? `<button type="button" onclick="rd2PlanClose()">✓ Plan confirmado · volver al reporte</button><small>Puedes cambiarlo durante la semana; al cambiar algo se vuelve a confirmar.</small>`
     : `<button type="button" class="${est === 'borrador' ? '' : 'no'}" onclick="rd2PlanConfirm()">Confirmar plan de la semana</button><small>${!n ? 'Agrega las tareas que se harán esta semana.' : faltan ? 'Falta la meta en ' + faltan + ' tarea' + (faltan === 1 ? '' : 's') + '.' : n + ' tarea' + (n === 1 ? '' : 's') + ' lista' + (n === 1 ? '' : 's') + ' para confirmar.'}</small>`;
 }
 function rd2PlanFoot(){ const el = document.getElementById('rd2p-foot'); if (el) el.innerHTML = rd2PlanFootHTML(); }
 function rd2PlanPickHTML(){
-  const P = rd2Plan, q = _rd2PlanQ.trim().toLowerCase(), enPlan = new Set(P.filas.map(f => f.tarea_id));
+  const P = rd2Plan, q = _rd2PlanQ.trim().toLowerCase(), enPlan = new Set(P.filas.filter(f => !f.fuera_de_plan).map(f => f.tarea_id));
   const T = rd2PlanTareas();
   if (!T.length) return '<p class="rd2b-nota">Esta obra aún no tiene tareas del cronograma cargadas.</p>';
   if (_rd2PlanFam == null && q.length < 2){
@@ -11193,9 +11267,10 @@ function rd2PlanPickHTML(){
 function rd2PlanOv(){
   const ov = document.getElementById('rd2-plan-ov'); if (!ov) return;
   if (!_rd2PlanOpen){ ov.innerHTML = ''; return; }
-  const P = rd2Plan, D = P.semana ? rd2PlanDias(P.semana) : [], n = P.filas.length;
+  const P = rd2Plan, D = P.semana ? rd2PlanDias(P.semana) : [], n = rd2PlanN();
   const sc = ov.querySelector('.rd2p-sc'), y = sc ? sc.scrollTop : 0;
   const filas = P.filas.map((f, k) => {
+    if (f.fuera_de_plan) return `<div class="rd2p-row fuera"><h4><span>${_rd2E(f.tarea_nombre)}</span></h4><small style="color:#F5A524;font-weight:800">Fuera de plan · se reportó sin estar planificada</small></div>`;
     const falta = rd2PlanFalta(f), u = f.unidad === 'hito' ? '' : _rd2E(f.unidad || '');
     const chips = campo => D.map(d => `<button type="button" class="${f[campo] === d.iso ? 'on' : (d.iso > f.inicio && d.iso < f.fin ? 'rng' : '')}" onclick="rd2PlanDia(${k},'${campo}','${d.iso}')">${d.l}<b>${d.n}</b></button>`).join('');
     return `<div class="rd2p-row${falta ? ' falta' : ''}"><h4><span>${_rd2E(f.tarea_nombre)}</span><button type="button" title="Quitar del plan" onclick="rd2PlanDel(${k})">✕</button></h4><small>${_rd2E(f.familia || '')}</small>
