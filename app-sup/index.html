@@ -3537,6 +3537,41 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2 .rd-v1{display:none !important;}
 .rd2 .rd-v2{display:inline;}
 .rd2 .rd-hito-tog{display:none !important;}
+/* Hito 2 · cuatro pasos con color + franja de novedades */
+#rd2-top,#rd2-next{display:none;}
+.rd2 #rd2-top{display:flex;flex-direction:column;gap:10px;order:-2;}
+.rd2 #rd-pane-cap .rd-hero{order:-3;}
+.rd2 #rd2-next{display:inline-flex;}
+.rd2 #rd-pane-cap{--rd2c:#007BDF;--rd2bg:#D9EBFA;--rd2tx:#fff;background:var(--rd2bg);border-radius:20px;padding:12px;transition:background .25s;}
+.rd2 #rd-pane-cap[data-step="avance"]{--rd2c:#39C1AD;--rd2bg:#D7F3EF;--rd2tx:#102267;}
+.rd2 #rd-pane-cap[data-step="fotos"]{--rd2c:#00CFE8;--rd2bg:#CCF5FA;--rd2tx:#102267;}
+.rd2 #rd-pane-cap[data-step="cierre"]{--rd2c:#102267;--rd2bg:#E7E9F0;--rd2tx:#fff;}
+.rd2 #rd-pane-cap .rd-card[data-rd2],.rd2 #rd-pane-cap .rd-card[data-nov]{display:none;}
+.rd2 #rd-pane-cap[data-step="gente"] .rd-card[data-rd2="gente"],
+.rd2 #rd-pane-cap[data-step="avance"] .rd-card[data-rd2="avance"],
+.rd2 #rd-pane-cap[data-step="fotos"] .rd-card[data-rd2="fotos"],
+.rd2 #rd-pane-cap[data-step="cierre"] .rd-card[data-rd2="cierre"]{display:block;border-left:7px solid var(--rd2c);}
+.rd2 #rd-pane-cap .rd-card[data-nov].rd2-open{display:block;order:-1;border-left:7px solid #F5A524;}
+.rd2 #rd-pane-cap:not([data-step="cierre"]) .rd2-fin{display:none !important;}
+.rd2 #rd-pane-cap[data-step="cierre"] #rd2-next{display:none !important;}
+.rd2 .rd-pl-list{display:none;}
+.rd2-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#102267;border-radius:14px;padding:6px;}
+.rd2-steps button{border:none;border-radius:10px;padding:11px 4px;font-weight:800;font-size:13px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rd2-steps button.ok{background:rgba(57,193,173,.45);}
+.rd2-steps button.on[data-s="gente"]{background:#007BDF;}
+.rd2-steps button.on[data-s="avance"]{background:#39C1AD;color:#102267;}
+.rd2-steps button.on[data-s="fotos"]{background:#00CFE8;color:#102267;}
+.rd2-steps button.on[data-s="cierre"]{background:#fff;color:#102267;}
+.rd2-nov{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#FDEDD3;border:2px solid #F5A524;border-radius:12px;-webkit-overflow-scrolling:touch;}
+.rd2-nov button{flex:none;border:1.5px solid #B7BDD1;background:#fff;color:#102267;border-radius:999px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.rd2-nov button.am{background:#F5A524;border-color:#F5A524;}
+.rd2-nov button.rj{background:#E5484D;border-color:#E5484D;color:#fff;}
+.rd2-nov button.tq{background:#39C1AD;border-color:#39C1AD;}
+.rd2-nov button.open{outline:3px solid #102267;outline-offset:1px;}
+.rd2-band{background:var(--rd2c);color:var(--rd2tx);border-radius:14px;padding:16px 18px;transition:background .25s;}
+.rd2-band b{display:block;font-size:20px;font-weight:800;line-height:1.2;}
+.rd2-band small{font-size:13px;opacity:.92;}
+@media(max-width:560px){ .rd2-steps button{font-size:11.5px;padding:10px 2px;} .rd2-band b{font-size:17px;} .rd2 #rd-pane-cap{padding:8px;} }
 .rd-savebar-l{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text-2);}
 .rd-mini-ring{width:38px;height:38px;flex-shrink:0;}
 .rd-mini-ring svg{transform:rotate(-90deg);width:100%;height:100%;}
@@ -4155,7 +4190,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         <!-- HERO -->
         <div class="rd-hero">
           <div class="rd-hero-l">
-            <span class="rd-hero-eyebrow">Reporte diario de obra<span class="rd-v2"> · versión 2.0 en prueba</span></span>
+            <span class="rd-hero-eyebrow">Reporte diario de obra<span class="rd-v2"> · versión 2.0 en prueba<span id="rd2-dias"></span></span></span>
             <span class="rd-hero-title" id="rd-hero-proj">Selecciona un proyecto</span>
             <div class="rd-hero-meta">
               <div><span class="k">Supervisor</span><span class="v" id="rd-hero-sup">—</span></div>
@@ -4176,8 +4211,20 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
           </div>
         </div>
 
+        <!-- Reporte Diario 2.0 · pasos, franja de novedades y banda del paso (solo con ?rd2=1) -->
+        <div id="rd2-top">
+          <div class="rd2-steps" id="rd2-steps">
+            <button type="button" data-s="gente" onclick="rd2Go('gente')">1 Gente</button>
+            <button type="button" data-s="avance" onclick="rd2Go('avance')">2 Avance</button>
+            <button type="button" data-s="fotos" onclick="rd2Go('fotos')">3 Fotos</button>
+            <button type="button" data-s="cierre" onclick="rd2Go('cierre')">4 Cierre</button>
+          </div>
+          <div class="rd2-nov" id="rd2-nov"></div>
+          <div class="rd2-band"><b id="rd2-band-t"></b><small id="rd2-band-s"></small></div>
+        </div>
+
         <!-- ①② CONTRATAS Y AVANCE POR ESPECIALIDAD -->
-        <div class="rd-card accent">
+        <div class="rd-card accent" data-rd2="gente">
           <div class="rd-head accent">
             <div class="rd-head-ic"><i data-lucide="layers" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Contratas y personal por especialidad</h4><p>Quién trabaja en cada frente y con cuánta gente · el avance sale del cronograma</p></div>
@@ -4187,7 +4234,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         </div>
 
         <!-- ③ AVANCE -->
-        <div class="rd-card">
+        <div class="rd-card" data-rd2="avance">
           <div class="rd-head">
             <div class="rd-head-ic"><i data-lucide="trending-up" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Avance del día</h4><p>Cuánto deberías ir según el cronograma, cuánto vas de verdad, y qué tareas tocaste hoy</p></div>
@@ -4227,7 +4274,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 
 
         <!-- RESTRICCIONES -->
-        <div class="rd-card">
+        <div class="rd-card" data-nov="restr">
           <div class="rd-head click" onclick="rdFold(this,event)">
             <div class="rd-head-ic"><i data-lucide="octagon-alert" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Restricciones / Impedimentos</h4><p>Lo que frenó o puede frenar la obra</p></div>
@@ -4244,7 +4291,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 
 
         <!-- REQUERIMIENTOS (ex checklist de preparación; Kiara, 22-oct-2026) -->
-        <div class="rd-card folded">
+        <div class="rd-card folded" data-nov="req">
           <div class="rd-head click" onclick="rdFold(this,event)">
             <div class="rd-head-ic"><i data-lucide="list-checks" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Requerimientos</h4><p>Lo que la obra necesita tener: márcalo listo o pendiente · se guarda para los días siguientes</p></div>
@@ -4255,7 +4302,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         </div>
 
         <!-- PLANOS (indicadores del módulo Planos · Ingeniería) -->
-        <div class="rd-card">
+        <div class="rd-card" data-nov="planos">
           <div class="rd-head click" onclick="rdFold(this,event)">
             <div class="rd-head-ic"><i data-lucide="drafting-compass" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Planos</h4><p>Lo que lleva Ingeniería en Seguimiento de Planos para esta obra · solo lectura</p></div>
@@ -4266,7 +4313,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         </div>
 
         <!-- EQUIPOS DEL PROYECTO (los registra el supervisor) -->
-        <div class="rd-card folded">
+        <div class="rd-card folded" data-nov="eq">
           <div class="rd-head click" onclick="rdFold(this,event)">
             <div class="rd-head-ic"><i data-lucide="package" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Equipos del proyecto</h4><p>Los registras tú una vez y quedan guardados · marca su estado en obra cada día</p></div>
@@ -4277,10 +4324,10 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         </div>
 
         <!-- FOTOS (Dropzone + galería) -->
-        <div class="rd-card">
+        <div class="rd-card" data-rd2="fotos">
           <div class="rd-head click" onclick="rdFold(this,event)">
             <div class="rd-head-ic"><i data-lucide="image" class="ri"></i></div>
-            <div class="rd-head-tt"><h4>Evidencia fotográfica</h4><p>Tus frentes quedan guardados · hasta 3 fotos por frente, sin describirlas</p></div>
+            <div class="rd-head-tt"><h4>Evidencia fotográfica</h4><p><span class="rd-v1">Tus frentes quedan guardados · hasta 3 fotos por frente, sin describirlas</span><span class="rd-v2">Obligatorias · de 1 a 5 fotos generales del proyecto</span></p></div>
             <span class="rd-head-badge" id="rd-fotos-badge">0</span>
             <span class="rd-chev"><i data-lucide="chevron-down" class="ri"></i></span>
           </div>
@@ -4292,7 +4339,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         </div>
 
         <!-- VISITA CLIENTE -->
-        <div class="rd-card">
+        <div class="rd-card" data-nov="visita">
           <div class="rd-head click" onclick="rdFold(this,event)">
             <div class="rd-head-ic"><i data-lucide="user-check" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Visita de cliente</h4><p>Registra si el cliente estuvo en obra</p></div>
@@ -4310,7 +4357,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         </div>
 
         <!-- REPROGRAMACIÓN DE FECHA FIN -->
-        <div class="rd-card folded">
+        <div class="rd-card folded" data-nov="repro">
           <div class="rd-head click" onclick="rdFold(this,event)">
             <div class="rd-head-ic"><i data-lucide="calendar-clock" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Reprogramación de fecha de fin</h4><p>Solo si la fecha de término del proyecto cambió</p></div>
@@ -4333,7 +4380,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         </div>
 
         <!-- FACTURACIÓN -->
-        <div class="rd-card folded">
+        <div class="rd-card folded" data-nov="val">
           <div class="rd-head click" onclick="rdFold(this,event)">
             <div class="rd-head-ic"><i data-lucide="receipt" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Valorización del mes</h4><p>Cifras oficiales de Gerencia · tú solo proyectas el cierre del mes</p></div>
@@ -4347,7 +4394,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         </div>
 
         <!-- EVALUACIONES DEL DÍA (reemplazan el checklist de cierre; Kiara, 22-oct-2026) -->
-        <div class="rd-card">
+        <div class="rd-card" data-rd2="cierre">
           <div class="rd-head">
             <div class="rd-head-ic"><i data-lucide="star" class="ri"></i></div>
             <div class="rd-head-tt"><h4>Evaluaciones del día</h4><p>SSOMA y cada contrata, de 1 a 5 · y la firma del supervisor</p></div>
@@ -4375,9 +4422,10 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-outline btn-sm rd-v1" onclick="cargarUltimoReporte()"><i data-lucide="history" class="ri" style="width:14px;height:14px;"></i> Cargar último</button>
-            <button class="btn btn-outline btn-sm" onclick="exportarPDF()"><i data-lucide="file-down" class="ri" style="width:14px;height:14px;"></i> PDF</button>
+            <button class="btn btn-outline btn-sm rd2-fin" onclick="exportarPDF()"><i data-lucide="file-down" class="ri" style="width:14px;height:14px;"></i> PDF</button>
             <button class="btn btn-outline rd-v1" onclick="guardarDraft()">Guardar borrador</button>
-            <button class="btn btn-primary" onclick="guardarReporte()"><i data-lucide="send" class="ri" style="width:14px;height:14px;"></i> <span class="rd-v1">Guardar reporte</span><span class="rd-v2">Enviar reporte</span></button>
+            <button class="btn btn-primary" id="rd2-next" type="button" onclick="rd2Next()">Siguiente →</button>
+            <button class="btn btn-primary rd2-fin" onclick="guardarReporte()"><i data-lucide="send" class="ri" style="width:14px;height:14px;"></i> <span class="rd-v1">Guardar reporte</span><span class="rd-v2">Enviar reporte</span></button>
           </div>
         </div>
       </div>
@@ -4828,6 +4876,103 @@ const RD2 = (() => {
   } catch (e) { return false; }
 })();
 if (RD2) document.documentElement.classList.add('rd2');
+
+// Hito 2 · cuatro pasos (Gente → Avance → Fotos → Cierre) y franja de novedades.
+// No cambia qué se guarda: solo qué tarjetas se ven en cada momento.
+const RD2_PASOS = ['gente','avance','fotos','cierre'];
+const RD2_TXT = {
+  gente:  ['¿Quiénes trabajaron hoy?', 'Contratas y personal por especialidad.', 'Avance'],
+  avance: ['¿Qué se avanzó hoy?', 'Busca la tarea y escribe cuánto se hizo.', 'Fotos'],
+  fotos:  ['Fotos del día', 'Obligatorias. De 1 a 5 por reporte.', 'Cierre'],
+  cierre: ['Revisa y envía', 'Evaluación de contratas, firma y envío.', '']
+};
+let _rd2Paso = 'gente';
+function rd2Go(paso, sinScroll){
+  if (!RD2 || !RD2_PASOS.includes(paso)) return;
+  _rd2Paso = paso;
+  const pane = document.getElementById('rd-pane-cap'); if (pane) pane.dataset.step = paso;
+  rd2Refresh();
+  if (!sinScroll){ const top = document.getElementById('rd2-top'); if (top) top.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  // La firma se dibuja en un lienzo: si estaba oculto al cargar, hay que volver a prepararlo.
+  if (paso === 'cierre' && typeof initFirmaCanvas === 'function') { try { initFirmaCanvas(); } catch(e){} }
+}
+function rd2Next(){ const i = RD2_PASOS.indexOf(_rd2Paso); if (i < RD2_PASOS.length - 1) rd2Go(RD2_PASOS[i + 1]); }
+function rd2Hecho(paso){
+  try {
+    if (paso === 'gente')  return (typeof rdEspTotalPersonal === 'function' ? rdEspTotalPersonal() : 0) > 0;
+    if (paso === 'avance') return (rdHitos || []).some(h => h.tocado || h.hoy_cant || (h.pct_nuevo||0) !== (h.pct_actual||0));
+    if (paso === 'fotos')  return (rdFotos || []).length > 0;
+    if (paso === 'cierre') return !!(document.getElementById('rd-firma-nombre')?.value || '').trim() && (typeof _firmaDirty !== 'undefined' && _firmaDirty);
+  } catch(e){}
+  return false;
+}
+// Abre o cierra una tarjeta de la franja de novedades.
+function rd2Nov(k){
+  const card = document.querySelector('#rd-pane-cap .rd-card[data-nov="' + k + '"]'); if (!card) return;
+  const abrir = !card.classList.contains('rd2-open');
+  card.classList.toggle('rd2-open', abrir);
+  if (abrir){
+    card.classList.remove('folded');
+    if (k === 'visita'){ const c = document.getElementById('rd-visita-chk'); if (c && !c.checked){ c.checked = true; if (typeof rdToggleVisita === 'function') rdToggleVisita(true); } }
+    if (k === 'repro'){ const c = document.getElementById('rd-repro-chk'); if (c && !c.checked){ c.checked = true; if (typeof rdToggleRepro === 'function') rdToggleRepro(true); } }
+    card.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+  rd2Refresh();
+}
+function rd2Refresh(){
+  if (!RD2) return;
+  const g = id => document.getElementById(id);
+  const pane = g('rd-pane-cap'); if (!pane) return;
+  if (!pane.dataset.step) pane.dataset.step = _rd2Paso;
+  // pasos
+  document.querySelectorAll('#rd2-steps button').forEach((b, i) => {
+    const s = b.dataset.s, on = s === _rd2Paso, ok = !on && rd2Hecho(s);
+    b.classList.toggle('on', on); b.classList.toggle('ok', ok);
+    const txt = (ok ? '✓ ' : (i + 1) + ' ') + s.charAt(0).toUpperCase() + s.slice(1);
+    if (b.textContent !== txt) b.textContent = txt;
+  });
+  const T = RD2_TXT[_rd2Paso];
+  if (g('rd2-band-t')) g('rd2-band-t').textContent = T[0];
+  if (g('rd2-band-s')) g('rd2-band-s').textContent = T[1];
+  const nx = g('rd2-next'); if (nx && T[2]) nx.textContent = 'Siguiente: ' + T[2] + ' →';
+  // días que faltan para el fin de la obra
+  try {
+    const fin = currentProyecto && (currentProyecto.finReal || currentProyecto.finCont);
+    const el = g('rd2-dias');
+    if (el){
+      if (fin){ const d = Math.ceil((new Date(String(fin).slice(0,10) + 'T12:00:00') - new Date()) / 86400000);
+        el.textContent = d >= 0 ? ' · faltan ' + d + ' días' : ' · ' + (-d) + ' días sobre la fecha de fin'; }
+      else el.textContent = '';
+    }
+  } catch(e){}
+  // franja de novedades
+  const nov = g('rd2-nov'); if (!nov) return;
+  const abierta = k => !!document.querySelector('#rd-pane-cap .rd-card[data-nov="' + k + '"].rd2-open');
+  const badge = id => ((g(id)?.textContent) || '').trim();
+  const chips = [];
+  const nR = document.querySelectorAll('#rd-restricciones-list > *').length + document.querySelectorAll('#rd-restr-abiertas .rd-restr-ab').length;
+  const venc = !!document.querySelector('#rd-restr-abiertas small.venc');
+  chips.push(['restr', nR ? nR + (nR === 1 ? ' restricción' : ' restricciones') : '+ Restricción', nR ? (venc ? 'rj' : 'am') : '']);
+  chips.push(['visita', g('rd-visita-chk')?.checked ? 'Visita ✓' : '+ Visita', g('rd-visita-chk')?.checked ? 'tq' : '']);
+  chips.push(['repro', g('rd-repro-chk')?.checked ? 'Fecha de fin ✓' : '+ Fecha de fin', g('rd-repro-chk')?.checked ? 'tq' : '']);
+  try {
+    const mes = new Date().toISOString().slice(0,7);
+    const falta = !!currentProyecto && !(typeof rval !== 'undefined' && rval.some(x => x.periodo === mes));
+    if (falta || abierta('val')) chips.push(['val', falta ? 'Falta tu proyección del mes' : 'Proyección del mes ✓', falta ? 'am' : 'tq']);
+  } catch(e){}
+  const bp = badge('rd-planos-badge'); chips.push(['planos', 'Planos' + (bp && bp !== '—' ? ' · ' + bp : ''), /background/.test(g('rd-planos-badge')?.style.cssText || '') ? 'rj' : '']);
+  const bq = badge('rd-req-badge'); chips.push(['req', 'Requerimientos' + (bq ? ' · ' + bq : ''), '']);
+  const be = badge('rd-eq-badge'); chips.push(['eq', 'Equipos' + (be && be !== '0' ? ' · ' + be : ''), '']);
+  const html = chips.map(c => '<button type="button" class="' + c[2] + (abierta(c[0]) ? ' open' : '') + '" onclick="rd2Nov(\'' + c[0] + '\')">' + c[1] + '</button>').join('');
+  if (nov.dataset.h !== html){ nov.dataset.h = html; nov.innerHTML = html; }
+}
+if (RD2){
+  let _rd2T = null;
+  const tick = () => { clearTimeout(_rd2T); _rd2T = setTimeout(rd2Refresh, 250); };
+  document.addEventListener('input', tick, true); document.addEventListener('change', tick, true); document.addEventListener('click', tick, true);
+  setInterval(() => { if (!document.hidden) rd2Refresh(); }, 2000);   // los datos llegan después (planos, restricciones, valorización)
+  rd2Go('gente', true);
+}
 let currentProyecto = null;
 let curvaCtx = null;
 
@@ -11490,7 +11635,7 @@ async function _comprimirImagen(file, maxDim = 1600, quality = 0.8){
 // 3 FOTOS POR FRENTE (Kiara, 22-oct-2026): cada foto queda marcada con su frente y ya no se escribe
 // la actividad. 23-oct-2026: los FRENTES los escribe el supervisor y quedan guardados por obra
 // (obra_frentes); solo se vuelven a tocar para agregar o quitar.
-const RD_FOTOS_POR_FRENTE = 3;
+const RD_FOTOS_POR_FRENTE = RD2 ? 5 : 3;   // 2.0: hasta 5 fotos generales del proyecto, sin frentes
 let rdFrentesObra = [];   // [{id, nombre}]
 async function rdFrentesLoad(){
   const cod = currentProyecto?.cod; rdFrentesObra = [];
@@ -11524,6 +11669,7 @@ async function rdFrenteQuitar(k){
   try { localStorage.setItem('fp_frentes_' + currentProyecto?.cod, JSON.stringify(rdFrentesObra)); } catch(e){}
 }
 function rdFrentesFotos(){
+  if (RD2) return ['Fotos del proyecto'];
   const fr = rdFrentesObra.map(f => f.nombre);
   rdFotos.forEach(f => { const n = f.frente || f.ambiente; if (n && !fr.includes(n)) fr.push(n); });
   return fr;
@@ -11534,10 +11680,10 @@ async function subirFotosReporte(files, frente) {
   if (!files || !files.length) return;
   frente = frente || _rdFotoFrente || rdFrentesFotos()[0];
   if (!frente){ showToast('Primero agrega un frente de trabajo'); document.getElementById('rd-fotos-input').value=''; return; }
-  const ya = rdFotos.filter(f => (f.frente || f.ambiente) === frente).length;
+  const ya = RD2 ? rdFotos.length : rdFotos.filter(f => (f.frente || f.ambiente) === frente).length;
   const cupo = Math.max(0, RD_FOTOS_POR_FRENTE - ya);
-  if (!cupo){ showToast(`«${frente}» ya tiene ${RD_FOTOS_POR_FRENTE} fotos`); document.getElementById('rd-fotos-input').value=''; return; }
-  if (files.length > cupo) showToast(`Solo se suben ${cupo} foto(s) más en «${frente}» (máximo ${RD_FOTOS_POR_FRENTE} por frente)`);
+  if (!cupo){ showToast(RD2 ? `El reporte ya tiene ${RD_FOTOS_POR_FRENTE} fotos` : `«${frente}» ya tiene ${RD_FOTOS_POR_FRENTE} fotos`); document.getElementById('rd-fotos-input').value=''; return; }
+  if (files.length > cupo) showToast(RD2 ? `Solo se suben ${cupo} foto(s) más (máximo ${RD_FOTOS_POR_FRENTE} por reporte)` : `Solo se suben ${cupo} foto(s) más en «${frente}» (máximo ${RD_FOTOS_POR_FRENTE} por frente)`);
   files = Array.from(files).slice(0, cupo);
   const cod = (currentProyecto?.cod || 'sin-cod').replace(/[^a-zA-Z0-9._-]/g,'_');
   const status = document.getElementById('rd-fotos-status');
@@ -11602,7 +11748,7 @@ function renderFotosReporte() {
   const frentes = rdFrentesFotos();
   const alta = `<div class="rd-fr-alta"><input id="rd-frente-nuevo" placeholder="${frentes.length ? 'Agregar otro frente…' : 'Escribe el primer frente de trabajo (ej. Cámara 1, Sala de máquinas)…'}" onkeydown="if(event.key==='Enter'){event.preventDefault();rdFrenteAgregar();}"><button type="button" onclick="rdFrenteAgregar()">＋ Agregar frente</button></div>`;
   grid.innerHTML = (frentes.length ? '' : `<p class="rd-fr-vacio">Esta obra aún no tiene frentes. Escríbelos una vez: quedan guardados para todos los días.</p>`) + frentes.map((fr, k) => {
-    const items = rdFotos.map((f,i)=>({f,i})).filter(({f}) => (f.frente || f.ambiente || frentes[0]) === fr);
+    const items = rdFotos.map((f,i)=>({f,i})).filter(({f}) => RD2 || (f.frente || f.ambiente || frentes[0]) === fr);
     const lleno = items.length >= RD_FOTOS_POR_FRENTE;
     const kObra = rdFrentesObra.findIndex(x => x.nombre === fr);
     return `<div class="rd-fr">
@@ -11610,7 +11756,7 @@ function renderFotosReporte() {
       <div class="rd-fr-g">${items.map(({f,i}) => card(f,i)).join('')}
         ${lleno ? '' : `<button type="button" class="rd-fr-add" onclick="rdFotoPedir(${k})"><i data-lucide="camera" class="ri"></i><span>Agregar foto</span></button>`}</div>
     </div>`;
-  }).join('') + alta;
+  }).join('') + (RD2 ? '' : alta);
   if (window.lucide) lucide.createIcons();
   if (typeof rdUpdateRing === 'function') rdUpdateRing();
 }

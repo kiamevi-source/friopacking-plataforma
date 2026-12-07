@@ -591,3 +591,10 @@ La instancia Contratas no tiene tareas programadas: se conecta en vivo a PMO.
 - **Gerencia · Restricciones de obra** (`app-live/modulos/restricciones.html`, menú lateral,
   solo lectura, llave pública de Supervisor): abiertas de todas las obras (vencidas primero),
   por responsable, por obra y levantadas de los últimos 30 días con cuánto tardaron.
+
+## Reporte Diario 2.0 (en prueba, detrás de `?rd2=1`)
+
+- Se enciende por equipo con `?rd2=1` y se apaga con `?rd2=0` (queda en `localStorage.fp_rd2`). Sin el interruptor, el reporte es el de siempre.
+- Hito 1: sin Jornada, «Cargar último» ni «Guardar borrador»; el botón pasa a «Enviar reporte».
+- Hito 2: el reporte se llena en cuatro pasos con color (Gente → Avance → Fotos → Cierre). Restricciones, Visita, Fecha de fin, Valorización (solo si falta la proyección del mes), Planos, Requerimientos y Equipos pasan a una franja de novedades que abre cada tarjeta a pedido. Fotos: un solo grupo, de 1 a 5 por reporte. No cambia qué se guarda ni el modo sin señal.
+
