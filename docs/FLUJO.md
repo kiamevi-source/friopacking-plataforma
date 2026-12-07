@@ -592,7 +592,9 @@ La instancia Contratas no tiene tareas programadas: se conecta en vivo a PMO.
   solo lectura, llave pública de Supervisor): abiertas de todas las obras (vencidas primero),
   por responsable, por obra y levantadas de los últimos 30 días con cuánto tardaron.
 
-## Reporte Diario 2.0 (en prueba, detrás de `?rd2=1`)
+## Reporte Diario 2.0 (el reporte de todos desde el 7-dic-2026)
+
+- **7-dic-2026: encendido para todos los supervisores** (decisión de Kiara). Ya no hace falta `?rd2=1`: entrando por la plataforma sale el 2.0. Salida de emergencia por equipo: `?rd2=0` (o 5 toques sobre «Supervisor · OS») devuelve el reporte anterior en ese equipo; `?rd2=1` regresa al 2.0. Para apagarlo a todos se cambia una línea (`const RD2` en `app-sup/index.html`). Las notas de abajo que dicen «detrás de `?rd2=1`» describen cómo se construyó.
 
 - Se enciende por equipo con `?rd2=1` y se apaga con `?rd2=0` (queda en `localStorage.fp_rd2`). Sin el interruptor, el reporte es el de siempre. El interruptor vale tanto en `/app-sup/?rd2=1` como en la entrada de la plataforma (`/?rd2=1`). En la app instalada en el celular, que no deja escribir la dirección, se enciende o apaga con 5 toques seguidos sobre «Supervisor · OS» (menú) o sobre el pie de la pantalla de ingreso; cuando está encendido se lee «2.0» al lado.
 - Hito 1: sin Jornada, «Cargar último» ni «Guardar borrador»; el botón pasa a «Enviar reporte».

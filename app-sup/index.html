@@ -5211,16 +5211,16 @@ const ESPECIALIDADES = ['paneles','mecanico','electrico','aislamiento','montaje_
 
 // Estado global
 let currentUser = null;
-// ── Reporte Diario 2.0 (en construcción) ──
-// Se enciende por equipo abriendo la app con ?rd2=1 y se apaga con ?rd2=0.
-// Sin el interruptor, el reporte se ve y funciona como siempre.
+// ── Reporte Diario 2.0 · ENCENDIDO PARA TODOS desde el 7-dic-2026 (decisión de Kiara) ──
+// Es el reporte por defecto. Salida de emergencia por equipo: abrir con ?rd2=0 (vuelve el reporte anterior
+// en ese equipo) y ?rd2=1 para regresar al 2.0. Para apagarlo a todos: cambiar `!== '0'` por `=== '1'` abajo.
 const RD2 = (() => {
   try {
     const q = new URLSearchParams(location.search).get('rd2');
     if (q === '1') localStorage.setItem('fp_rd2', '1');
-    if (q === '0') localStorage.removeItem('fp_rd2');
-    return localStorage.getItem('fp_rd2') === '1';
-  } catch (e) { return false; }
+    if (q === '0') localStorage.setItem('fp_rd2', '0');
+    return localStorage.getItem('fp_rd2') !== '0';
+  } catch (e) { return true; }
 })();
 if (RD2) document.documentElement.classList.add('rd2');
 // Interruptor sin escribir la dirección (para la app instalada en el celular, que no deja poner ?rd2=1):
@@ -5230,8 +5230,8 @@ function rd2Tap(){
   clearTimeout(_rd2TapT); _rd2TapT = setTimeout(() => { _rd2Taps = 0; }, 2500);
   if (++_rd2Taps < 5) return;
   _rd2Taps = 0;
-  try { if (RD2) localStorage.removeItem('fp_rd2'); else localStorage.setItem('fp_rd2', '1'); } catch (e) { return; }
-  alert(RD2 ? 'Reporte Diario 2.0 apagado en este equipo.' : 'Reporte Diario 2.0 encendido en este equipo.');
+  try { localStorage.setItem('fp_rd2', RD2 ? '0' : '1'); } catch (e) { return; }
+  alert(RD2 ? 'Este equipo vuelve al reporte anterior.' : 'Reporte Diario 2.0 encendido en este equipo.');
   location.reload();
 }
 
