@@ -3618,6 +3618,21 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2-falta{background:#E5484D;color:#fff;border-radius:18px;padding:12px 14px;margin:0 0 16px;}
 .rd2-falta b{display:block;font-size:14.5px;margin-bottom:8px;}
 .rd2-falta button{display:block;width:100%;text-align:left;border:none;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:10px 12px;margin-top:6px;cursor:pointer;}
+.rd2 .rd-savebar [onclick="exportarPDF()"]{display:none !important;}
+.rd2e-ov{position:fixed;inset:0;z-index:99995;background:#102267;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
+.rd2e{width:100%;max-width:440px;text-align:center;color:#fff;font-family:inherit;}
+.rd2e-ic{width:92px;height:92px;border-radius:50%;background:#39C1AD;color:#102267;font-size:52px;font-weight:800;line-height:92px;margin:0 auto 14px;}
+.rd2e-ic.off{background:#F5A524;font-size:40px;}
+.rd2e h2{font-size:30px;font-weight:800;margin:0;color:#fff;}
+.rd2e p{font-size:15px;font-weight:600;opacity:.85;margin:6px 0 0;}
+.rd2e-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0;}
+.rd2e-k div{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 4px;}
+.rd2e-k b{display:block;font-size:21px;font-weight:800;}
+.rd2e-k small{font-size:11.5px;font-weight:700;opacity:.85;}
+.rd2e-wa{display:block;width:100%;border:none;border-radius:18px;background:#25D366;color:#06301A;font-family:inherit;font-size:18px;font-weight:800;padding:18px;cursor:pointer;}
+.rd2e-wa.esp{background:rgba(255,255,255,.18);color:#fff;cursor:default;}
+.rd2e-n{display:block;font-size:12.5px;font-weight:600;opacity:.8;margin:8px 0 14px;}
+.rd2e-2{display:block;width:100%;border:none;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:15px;font-weight:800;padding:14px;margin-top:8px;cursor:pointer;}
 .rd2-listo{background:#39C1AD;color:#102267;border-radius:18px;padding:12px 14px;margin:0 0 16px;font-size:14.5px;font-weight:800;}
 .rd2p-row.fuera{border-left-color:#F5A524;}
 .rd2b-mas{border:none;background:none;color:#9CCBF2;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:0;margin-top:10px;}
@@ -11033,6 +11048,72 @@ function rd2ReprogSave(){
   if (typeof rd2Refresh === 'function') rd2Refresh();
   showToast('Tarea reprogramada ✓');
 }
+// ═══ 2.0 · Hito 6 · CIERRE Y WHATSAPP ═══
+// Al enviar aparece una pantalla de cierre. El PDF se arma solo, en segundo plano, para que el botón
+// «Compartir por WhatsApp» abra la hoja de compartir del celular al instante (el supervisor elige el grupo:
+// la app no puede elegirlo ni enviar sola). Sin hoja de compartir (computadora): baja el PDF y abre WhatsApp con el texto.
+let _rd2Env = null;   // { ok, pdf:null | 'err' | { blob, nombre } }
+function rd2EnvDatos(){
+  const per = typeof rdEspTotalPersonal === 'function' ? rdEspTotalPersonal() : 0;
+  const rep = rd2AvItems().filter(x => rd2AvRep(x.h));
+  const pl = rd2AvPlan();
+  const real = (() => { try { return +rdAvanceRealFuente().valor.toFixed(1); } catch(e){ return parseFloat(document.getElementById('rd-real')?.value) || 0; } })();
+  const plan = parseFloat(document.getElementById('rd-plan')?.value) || 0;
+  return { obra:(currentProyecto && currentProyecto.nombre) || '', fecha:rdHoyISO(), per, rep, real, plan, fot:(rdFotos || []).length,
+    fuera: pl ? rep.filter(({ h }) => !pl.ids.has(h.id)).length : 0,
+    reprog: pl ? pl.filas.filter(x => x.f.reprogramaciones && x.f.fin >= pl.hoy) : [] };
+}
+function rd2EnvTexto(){
+  const d = rd2EnvDatos(), f = new Date(d.fecha + 'T12:00:00');
+  const fecha = ['dom','lun','mar','mié','jue','vie','sáb'][f.getDay()] + ' ' + f.getDate() + ' ' + _RD2_MES[f.getMonth()] + ' ' + f.getFullYear();
+  const L = ['*Reporte diario · ' + d.obra + '*', fecha, '',
+    'Avance: *' + d.real + '%*' + (d.plan ? ' (plan ' + d.plan + '%)' : ''),
+    'Personal: *' + d.per + '*'];
+  if (d.rep.length){ L.push('', 'Trabajo de hoy:'); d.rep.slice(0, 8).forEach(({ h }) => L.push('• ' + h.nombre + ' — ' + rd2AvHoyTxt(h).replace(/<[^>]+>/g, ''))); if (d.rep.length > 8) L.push('• y ' + (d.rep.length - 8) + ' más'); }
+  if (d.reprog.length){ L.push('', 'Reprogramadas:'); d.reprog.forEach(x => L.push('• ' + x.f.tarea_nombre + ' — ' + (x.f.motivo_reprog || ''))); }
+  L.push('', 'El detalle va en el PDF adjunto.');
+  return L.join('\n');
+}
+function rd2Enviado(ok){
+  _rd2Env = { ok, pdf:null };
+  rd2EnvOv();
+  Promise.resolve().then(() => exportarPDF(true)).then(r => { if (_rd2Env){ _rd2Env.pdf = r || 'err'; rd2EnvOv(); } }).catch(() => { if (_rd2Env){ _rd2Env.pdf = 'err'; rd2EnvOv(); } });
+}
+function rd2EnvOv(){
+  let ov = document.getElementById('rd2-env-ov');
+  if (!ov){ ov = document.createElement('div'); ov.id = 'rd2-env-ov'; document.body.appendChild(ov); }
+  const E = _rd2Env; if (!E){ ov.innerHTML = ''; return; }
+  const d = rd2EnvDatos(), listo = E.pdf && E.pdf !== 'err';
+  ov.innerHTML = `<div class="rd2e-ov"><div class="rd2e">
+    <div class="rd2e-ic${E.ok ? '' : ' off'}">${E.ok ? '✓' : '⏳'}</div>
+    <h2>${E.ok ? 'Reporte enviado' : 'Guardado en este equipo'}</h2>
+    <p>${E.ok ? _rd2E(d.obra) : 'Sin señal: se envía solo cuando vuelva la conexión.'}</p>
+    <div class="rd2e-k"><div><b>${d.real}%</b><small>avance</small></div><div><b>${d.per}</b><small>personas</small></div><div><b>${d.rep.length}</b><small>tareas</small></div><div><b>${d.fot}</b><small>fotos</small></div></div>
+    <button type="button" class="rd2e-wa${E.pdf ? '' : ' esp'}" onclick="rd2EnvShare()">${E.pdf ? 'Compartir por WhatsApp' : 'Preparando el PDF…'}</button>
+    <small class="rd2e-n">${!E.pdf ? 'Un momento: se está armando el PDF del reporte.' : listo ? 'Se abre WhatsApp con el PDF: elige el grupo y envía.' : 'No se pudo armar el PDF: se comparte el resumen en texto.'}</small>
+    ${listo ? '<button type="button" class="rd2e-2" onclick="rd2EnvBajar()">Descargar el PDF</button>' : ''}
+    <button type="button" class="rd2e-2" onclick="_rd2Env=null;rd2EnvOv()">Listo</button></div></div>`;
+}
+function rd2EnvBajar(){
+  const p = _rd2Env && _rd2Env.pdf; if (!p || p === 'err') return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(p.blob); a.download = p.nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function rd2EnvShare(){
+  const E = _rd2Env; if (!E || !E.pdf) return;
+  const pdf = E.pdf !== 'err' ? E.pdf : null, txt = rd2EnvTexto();
+  try {
+    if (pdf && navigator.canShare){
+      const file = new File([pdf.blob], pdf.nombre, { type:'application/pdf' });
+      if (navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title:pdf.nombre.replace(/\.pdf$/, ''), text:txt }); return; }
+    }
+    if (!pdf && navigator.share){ await navigator.share({ text:txt }); return; }
+  } catch(e){ if (e && e.name === 'AbortError') return; }
+  // Sin hoja de compartir (computadora): el PDF se descarga y WhatsApp se abre con el resumen escrito.
+  if (pdf) rd2EnvBajar();
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  if (pdf) showToast('PDF descargado: adjúntalo en el chat de WhatsApp', 4200);
+}
 // Lo que falta para poder ENVIAR el reporte (2.0): atrasos sin resolver, al menos una foto y la evaluación.
 function rd2Faltantes(){
   const F = [];
@@ -17668,8 +17749,10 @@ async function guardarReporte(esDraft = false, silent = false) {
     if (!esDraft){ _rdEnviado = true; if (firmaUrl) _rdFirmaUrlPrev = firmaUrl; }
     if(!silent) showToast(esDraft ? 'Borrador guardado ✓' : 'Reporte guardado ✓');
     setSyncStatus('ok', silent ? 'Autoguardado ✓' : 'Guardado ✓');
+    if (RD2 && !esDraft && !silent) rd2Enviado(true);   // 2.0 · Hito 6: pantalla de cierre + compartir
     if(!silent) await cargarDashboard();
   } catch(e) {
+    if (RD2 && !esDraft && !silent && !navigator.onLine) rd2Enviado(false);
     _saveDraftLocal(payload, true);   // queda PENDIENTE en este equipo; se subirá al reconectar
     // Sesión vencida (token que ya no se pudo renovar): lo escrito está a salvo en el equipo,
     // pero hay que decirlo claro para que el supervisor vuelva a entrar (Kiara, 23-oct-2026).
@@ -18721,7 +18804,7 @@ function rdPdfImg(src, maxW){
     im.src = src;
   });
 }
-async function exportarPDF() {
+async function exportarPDF(paraCompartir) {
   const cod = currentProyecto?.cod || currentProyecto?.nombre;
   if (!cod) { showToast('Selecciona proyecto'); return; }
   const E = rdEsc2, P = currentProyecto;
@@ -18836,10 +18919,12 @@ async function exportarPDF() {
     const alto = W * canvas.height / canvas.width, img = canvas.toDataURL('image/jpeg', 0.92);
     if (alto <= H * 1.2){ const k = Math.min(1, H / alto); pdf.addImage(img, 'JPEG', (W - W*k)/2, 0, W*k, alto*k); }
     else for (let y = 0; y < alto - 1; y += H){ if (y) pdf.addPage(); pdf.addImage(img, 'JPEG', 0, -y, W, alto); }
-    pdf.save(`Reporte_${P.nombre.replace(/\s+/g,'_')}_${fecha}.pdf`);
+    const nombrePdf = `Reporte_${P.nombre.replace(/\s+/g,'_')}_${fecha}.pdf`;
+    if (paraCompartir) return { blob: pdf.output('blob'), nombre: nombrePdf };   // 2.0: lo comparte la pantalla de cierre
+    pdf.save(nombrePdf);
     showToast('PDF generado ✓');
   } catch(e) {
-    showToast('Error generando PDF: ' + e.message);
+    if (!paraCompartir) showToast('Error generando PDF: ' + e.message);
   } finally {
     preview.style.display = 'none';
   }
