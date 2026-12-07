@@ -3676,6 +3676,10 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2 .rd-savebar-l,.rd2 .rd-hero .rd-ring{display:none !important;}
 .rd2 .rd-savebar{justify-content:flex-end;}
 .rd2 .rd-savebar .btn-primary{flex:1;justify-content:center;padding-top:14px;padding-bottom:14px;font-size:15px;}
+.rd2b-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.rd2b-pp{border:2px solid #F5A524;background:transparent;color:#F5A524;border-radius:999px;padding:9px 14px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;}
+.rd2b-pp.on{background:#F5A524;color:#102267;}
+.rd2b-ppn{background:#F5A524;color:#102267;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;margin-top:12px;}
 #rd2-cd{display:none;}
 .rd2 #rd2-cd{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1;flex:none;min-width:104px;border-radius:16px;padding:8px 14px;background:#00CFE8;color:#102267;text-align:center;}
 .rd2 #rd2-cd:empty{display:none;}
@@ -10875,7 +10879,9 @@ function rd2AvRender(){
   const sub = rep.length ? (hoy$ && hoy$ !== '+$0' ? '▲ hoy ' + _rd2E(hoy$) : '▲ ' + rep.length + ' tarea' + (rep.length === 1 ? '' : 's') + ' hoy') : 'sin cambios hoy';
   m.innerHTML = !items.length
     ? `<div class="rd2b-big"><small>Avance de la obra</small><h2>${real.toFixed(1)}%</h2></div><p class="rd2b-vac" style="margin-top:14px">Esta obra aún no tiene tareas del cronograma. Importa el Gantt o agrega una tarea manual en «Más opciones».</p><button type="button" class="rd2b-mas" onclick="rd2AvMas(this)">Más opciones</button>`
-    : `<div class="rd2b-big"><small>Avance de la obra${rdModoPartida ? ' · cargando punto de partida' : ''}</small><h2>${real.toFixed(1)}%<em>${sub}</em></h2></div>
+    : `<div class="rd2b-top"><div class="rd2b-big"><small>Avance de la obra</small><h2>${real.toFixed(1)}%<em>${sub}</em></h2></div>
+      ${(rdModoPartida || rdPartidaDisponible) ? `<button type="button" class="rd2b-pp${rdModoPartida ? ' on' : ''}" onclick="rd2AvPartida()">${rdModoPartida ? '✓ Punto de partida activo' : 'Punto de partida'}</button>` : ''}</div>
+    ${rdModoPartida ? '<div class="rd2b-ppn">Estás cargando lo <b>acumulado a la fecha</b>: en cada tarea escribe cuánto lleva en total. No cuenta como trabajo de hoy. Toca el botón otra vez para volver a reportar solo lo de hoy.</div>' : ''}
     <div class="rd2b-meter"><i style="width:${Math.max(0, Math.min(100, real))}%"></i></div>
     <div class="rd2b-lbl">¿En qué se trabajó hoy?</div>
     <button type="button" class="rd2b-find" onclick="rd2AvOpen(null)">🔍 Buscar una tarea por nombre…</button>
@@ -10884,6 +10890,11 @@ function rd2AvRender(){
     ${rep.map(({ h, i }) => `<button type="button" class="rd2b-dn" onclick="rd2AvSel(${i})"><div><b>${_rd2E(h.nombre)}</b><small>${_rd2E(rdFamDe(h))}</small></div><strong>${rd2AvHoyTxt(h)}</strong></button>`).join('') || '<p class="rd2b-vac">Toca una familia o busca una tarea para empezar.</p>'}
     <button type="button" class="rd2b-mas" onclick="rd2AvMas(this)">${document.querySelector('[data-rd2="avance"]')?.classList.contains('rd2-mas') ? 'Ocultar opciones' : 'Más opciones · planificado, montos, punto de partida'}</button>`;
   rd2AvOverlay();
+}
+function rd2AvPartida(){
+  const on = !rdModoPartida;
+  const c = document.getElementById('rd-partida-chk'); if (c) c.checked = on;
+  rdTogglePartida(on);   // vuelve a pintar la lista y este tablero
 }
 function rd2AvMas(btn){ const c = btn.closest('.rd-card'); c.classList.toggle('rd2-mas'); rd2AvRender(); }
 function rd2AvOpen(k){ _rd2Fam = (k == null) ? null : (window._rd2Fams || [])[k]; _rd2Q = ''; _rd2Sheet = true; _rd2Sel = null; rd2AvOverlay(); if (k == null) setTimeout(() => document.getElementById('rd2b-q')?.focus(), 60); }
