@@ -3532,6 +3532,11 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd-savebar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:14px 20px;background:var(--glass-strong);backdrop-filter:blur(16px);border:1px solid var(--border);
   border-radius:var(--r-md);box-shadow:var(--sh-3);flex-wrap:wrap;}
+/* Reporte Diario 2.0 (en construcción, solo con el interruptor ?rd2=1) */
+.rd-v2{display:none;}
+.rd2 .rd-v1{display:none !important;}
+.rd2 .rd-v2{display:inline;}
+.rd2 .rd-hito-tog{display:none !important;}
 .rd-savebar-l{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text-2);}
 .rd-mini-ring{width:38px;height:38px;flex-shrink:0;}
 .rd-mini-ring svg{transform:rotate(-90deg);width:100%;height:100%;}
@@ -4150,16 +4155,16 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
         <!-- HERO -->
         <div class="rd-hero">
           <div class="rd-hero-l">
-            <span class="rd-hero-eyebrow">Reporte diario de obra</span>
+            <span class="rd-hero-eyebrow">Reporte diario de obra<span class="rd-v2"> · versión 2.0 en prueba</span></span>
             <span class="rd-hero-title" id="rd-hero-proj">Selecciona un proyecto</span>
             <div class="rd-hero-meta">
               <div><span class="k">Supervisor</span><span class="v" id="rd-hero-sup">—</span></div>
               <div><span class="k">Fecha</span><span class="v"><input type="date" id="rd-fecha" style="border:none;background:transparent;color:#fff;font-weight:700;font-size:13.5px;color-scheme:dark;"></span></div>
-              <div><span class="k">Jornada</span><span class="v" style="display:flex;gap:4px;align-items:center;"><input type="time" id="rd-entrada" style="border:none;background:transparent;color:#fff;width:66px;color-scheme:dark;"><span style="opacity:.5;">–</span><input type="time" id="rd-salida" style="border:none;background:transparent;color:#fff;width:66px;color-scheme:dark;"></span></div>
+              <div class="rd-v1"><span class="k">Jornada</span><span class="v" style="display:flex;gap:4px;align-items:center;"><input type="time" id="rd-entrada" style="border:none;background:transparent;color:#fff;width:66px;color-scheme:dark;"><span style="opacity:.5;">–</span><input type="time" id="rd-salida" style="border:none;background:transparent;color:#fff;width:66px;color-scheme:dark;"></span></div>
             </div>
             <div class="rd-hero-plazos" id="rd-hero-plazos"></div>
             <div class="rd-status ok" id="rd-status"><span class="dot"></span> <span id="rd-status-txt">Operación normal</span></div>
-            <input type="text" id="rd-jornada-motivo" placeholder="Motivo variación de jornada (si aplica)" style="margin-top:2px;border:none;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;color:#fff;font-size:11.5px;width:100%;max-width:340px;">
+            <input type="text" id="rd-jornada-motivo" class="rd-v1" placeholder="Motivo variación de jornada (si aplica)" style="margin-top:2px;border:none;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;color:#fff;font-size:11.5px;width:100%;max-width:340px;">
           </div>
           <div class="rd-ring">
             <svg viewBox="0 0 120 120">
@@ -4369,10 +4374,10 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
             <span>Reporte llenado · <strong id="rd-save-hint" style="color:var(--navy-800);">en progreso</strong></span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="cargarUltimoReporte()"><i data-lucide="history" class="ri" style="width:14px;height:14px;"></i> Cargar último</button>
+            <button class="btn btn-outline btn-sm rd-v1" onclick="cargarUltimoReporte()"><i data-lucide="history" class="ri" style="width:14px;height:14px;"></i> Cargar último</button>
             <button class="btn btn-outline btn-sm" onclick="exportarPDF()"><i data-lucide="file-down" class="ri" style="width:14px;height:14px;"></i> PDF</button>
-            <button class="btn btn-outline" onclick="guardarDraft()">Guardar borrador</button>
-            <button class="btn btn-primary" onclick="guardarReporte()"><i data-lucide="send" class="ri" style="width:14px;height:14px;"></i> Guardar reporte</button>
+            <button class="btn btn-outline rd-v1" onclick="guardarDraft()">Guardar borrador</button>
+            <button class="btn btn-primary" onclick="guardarReporte()"><i data-lucide="send" class="ri" style="width:14px;height:14px;"></i> <span class="rd-v1">Guardar reporte</span><span class="rd-v2">Enviar reporte</span></button>
           </div>
         </div>
       </div>
@@ -4811,6 +4816,18 @@ const ESPECIALIDADES = ['paneles','mecanico','electrico','aislamiento','montaje_
 
 // Estado global
 let currentUser = null;
+// ── Reporte Diario 2.0 (en construcción) ──
+// Se enciende por equipo abriendo la app con ?rd2=1 y se apaga con ?rd2=0.
+// Sin el interruptor, el reporte se ve y funciona como siempre.
+const RD2 = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('rd2');
+    if (q === '1') localStorage.setItem('fp_rd2', '1');
+    if (q === '0') localStorage.removeItem('fp_rd2');
+    return localStorage.getItem('fp_rd2') === '1';
+  } catch (e) { return false; }
+})();
+if (RD2) document.documentElement.classList.add('rd2');
 let currentProyecto = null;
 let curvaCtx = null;
 
@@ -10101,7 +10118,8 @@ function rdComputeCompleteness(){
     !!(g('rd-plan') && g('rd-plan').value),
     // (23-oct-2026) Antes contaba «% Avance Real» como lleno aunque fuera 0.0: el anillo arrancaba en 13%
     // y se confundía con avance de obra. El avance real sale solo; lo que cuenta es haber reportado tareas (abajo).
-    !!(g('rd-entrada') && g('rd-entrada').value) && !!(g('rd-salida') && g('rd-salida').value),
+    // 2.0: la jornada ya no se pide, así que no cuenta para el llenado.
+    ...(RD2 ? [] : [!!(g('rd-entrada') && g('rd-entrada').value) && !!(g('rd-salida') && g('rd-salida').value)]),
     rdFotos.length > 0,
     rdHitos.length ? rdHitos.some(h => (h.pct_nuevo||0) !== (h.pct_actual||0) || !!h.hoy_cant || h.hoy) : (parseFloat(g('rd-real')?.value) > 0),
     rdEvalCompleta(),
@@ -10434,7 +10452,7 @@ function renderHitos() {
     if (!total){ empty.style.display='block'; }
     else if (!visibles.length){
       empty.style.display='block';
-      empty.textContent = q ? 'Ninguna tarea coincide con la búsqueda.' : `Elige una familia o busca una tarea para marcarla como Hoy / Mañana (${total} tareas).`;
+      empty.textContent = q ? 'Ninguna tarea coincide con la búsqueda.' : (RD2 ? `Elige una familia o busca una tarea para reportar su avance (${total} tareas).` : `Elige una familia o busca una tarea para marcarla como Hoy / Mañana (${total} tareas).`);
     } else empty.style.display='none';
   }
   const cuentan = rdTareasQueCuentan();
