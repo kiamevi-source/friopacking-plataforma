@@ -3619,6 +3619,23 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2-falta b{display:block;font-size:14.5px;margin-bottom:8px;}
 .rd2-falta button{display:block;width:100%;text-align:left;border:none;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:10px 12px;margin-top:6px;cursor:pointer;}
 .rd2 .rd-savebar [onclick="exportarPDF()"]{display:none !important;}
+.rd2p-lnk{display:flex;gap:6px;margin:8px 0 0;}
+.rd2p-lnk button{flex:1;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:12px;padding:9px 6px;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer;}
+.rd2s-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0;}
+.rd2s-k div{background:rgba(255,255,255,.12);border-radius:16px;padding:11px 4px;text-align:center;}
+.rd2s-k div.ok{background:#39C1AD;color:#102267;}.rd2s-k div.am{background:#F5A524;color:#102267;}
+.rd2s-k b{display:block;font-size:22px;font-weight:800;}
+.rd2s-k small{font-size:11px;font-weight:800;}
+.rd2s-r{border-radius:16px;padding:12px 14px;margin-bottom:8px;background:#007BDF;color:#fff;}
+.rd2s-r.ok{background:#39C1AD;color:#102267;}.rd2s-r.no{background:#E5484D;}.rd2s-r.am{background:#F5A524;color:#102267;}
+.rd2s-r .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+.rd2s-r b{font-size:15px;line-height:1.25;}
+.rd2s-r strong{font-size:12.5px;white-space:nowrap;}
+.rd2s-r small{display:block;font-size:12px;font-weight:600;opacity:.95;margin-top:2px;}
+.rd2s-r i{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.3);margin-top:8px;overflow:hidden;}
+.rd2s-r i u{display:block;height:100%;background:#fff;border-radius:99px;}
+.rd2s-r.ok i u{background:#102267;}
+.rd2s-m{display:flex;justify-content:space-between;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px;font-weight:700;}
 .rd2e-ov{position:fixed;inset:0;z-index:99995;background:#102267;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
 .rd2e{width:100%;max-width:440px;text-align:center;color:#fff;font-family:inherit;}
 .rd2e-ic{width:92px;height:92px;border-radius:50%;background:#39C1AD;color:#102267;font-size:52px;font-weight:800;line-height:92px;margin:0 auto 14px;}
@@ -11058,6 +11075,128 @@ function rd2ReprogSave(){
   if (typeof rd2Refresh === 'function') rd2Refresh();
   showToast('Tarea reprogramada ✓');
 }
+// ═══ 2.0 · Hito 7 · REPORTE SEMANAL (plan vs real) Y CONTROL DE QUIÉN HIZO PLAN ═══
+// Al enviar el diario se guarda en cada fila del plan lo hecho en la semana (`real`). El reporte semanal lee eso:
+// para la semana en curso usa lo que hay en pantalla; para semanas cerradas, la última foto guardada.
+function rd2EsAdmin(){ try { return !!(currentUser && ADMIN_EMAILS.includes((currentUser.email || '').toLowerCase())); } catch(e){ return false; } }
+function rd2PlanSnap(){
+  try {
+    const pl = rd2AvPlan(); if (!pl) return;
+    const ahora = new Date().toISOString();
+    pl.filas.forEach(x => { x.f.real = x.h.es_hito ? ((x.h.pct_nuevo || 0) >= 100 ? 1 : 0) : x.real; x.f.real_at = ahora; });
+    rd2PlanTouch();
+  } catch(e){}
+}
+function rd2SemOvEl(){ let ov = document.getElementById('rd2-sem-ov'); if (!ov){ ov = document.createElement('div'); ov.id = 'rd2-sem-ov'; document.body.appendChild(ov); } return ov; }
+function rd2SemCerrar(){ _rd2Sem = null; _rd2Ctl = null; rd2SemOvEl().innerHTML = ''; }
+// Cuenta una semana: filas del plan → cumplidas, atrasadas, reprogramadas, fuera de plan.
+function rd2SemCalc(filas, vivo, cerrada){
+  const hoy = _rd2Iso(new Date());
+  const T = filas.filter(f => !f.fuera_de_plan).map(f => {
+    const meta = f.unidad === 'hito' ? 1 : (Number(f.meta) || 0);
+    const real = (vivo && vivo[f.tarea_id] != null) ? vivo[f.tarea_id] : (f.real != null ? Number(f.real) : null);
+    const ok = real != null && meta > 0 && real >= meta;
+    return { f, meta, real, ok, pct:meta > 0 && real != null ? Math.max(0, Math.min(100, real / meta * 100)) : 0, est:ok ? 'ok' : (cerrada || f.fin < hoy) ? 'no' : 'curso' };
+  });
+  const n = T.length, ok = T.filter(t => t.ok).length, mot = {};
+  T.forEach(t => { if (t.f.reprogramaciones && t.f.motivo_reprog) mot[t.f.motivo_reprog] = (mot[t.f.motivo_reprog] || 0) + 1; });
+  return { T, n, ok, pct:n ? Math.round(ok / n * 100) : 0, reprog:T.filter(t => t.f.reprogramaciones).length, fuera:filas.filter(f => f.fuera_de_plan).length, mot };
+}
+let _rd2Sem = null;   // { off, cod, semana, filas, cargando, error }
+async function rd2SemOpen(off){
+  off = off || 0;
+  const cod = rd2PlanCod(), semana = _rd2Iso(rd2PlanLunes(off));
+  const S = _rd2Sem = { off, cod, semana, filas:[], cargando:true, error:false }; _rd2Ctl = null;
+  rd2SemOv();
+  try {
+    if (off === 0 && rd2Plan.cod === cod && rd2Plan.semana === semana && !rd2Plan.cargando) S.filas = rd2Plan.filas;
+    else S.filas = (await sbFetch(`/rest/v1/plan_semanal?cod_proyecto=eq.${encodeURIComponent(cod)}&semana=eq.${semana}&order=id`)) || [];
+  } catch(e){ S.error = true; }
+  S.cargando = false;
+  if (_rd2Sem === S) rd2SemOv();
+}
+function rd2SemRes(){
+  const S = _rd2Sem; let vivo = null;
+  if (S.off === 0){ const pl = rd2AvPlan(); if (pl){ vivo = {}; pl.filas.forEach(x => { vivo[x.f.tarea_id] = x.h.es_hito ? ((x.h.pct_nuevo || 0) >= 100 ? 1 : 0) : x.real; }); } }
+  return rd2SemCalc(S.filas, vivo, S.off < 0);
+}
+function rd2SemTexto(){
+  const S = _rd2Sem, R = rd2SemRes();
+  const L = ['*Reporte semanal · ' + ((currentProyecto && currentProyecto.nombre) || S.cod) + '*', 'Semana del ' + rd2PlanRango(S.semana), '',
+    'Cumplimiento del plan: *' + R.pct + '%* (' + R.ok + ' de ' + R.n + ' tareas)'];
+  if (R.reprog) L.push('Reprogramadas: ' + R.reprog);
+  if (R.fuera) L.push('Fuera de plan: ' + R.fuera);
+  L.push('');
+  R.T.forEach(t => L.push((t.ok ? '✅ ' : t.est === 'no' ? '🔴 ' : '🔵 ') + t.f.tarea_nombre + (t.f.unidad === 'hito' ? '' : ' — ' + rdNum(t.real || 0) + ' de ' + rdNum(t.meta) + ' ' + (t.f.unidad || '')) + (t.f.reprogramaciones ? ' (reprogramada: ' + (t.f.motivo_reprog || '') + ')' : '')));
+  return L.join('\n');
+}
+async function rd2SemShare(){
+  const txt = rd2SemTexto();
+  try { if (navigator.share){ await navigator.share({ text:txt }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+}
+function rd2SemOv(){
+  const ov = rd2SemOvEl(), S = _rd2Sem; if (!S){ ov.innerHTML = ''; return; }
+  const R = S.cargando ? null : rd2SemRes();
+  const col = !R ? '' : R.pct >= 80 ? '#39C1AD' : R.pct >= 50 ? '#F5A524' : '#E5484D';
+  const fila = t => { const u = t.f.unidad === 'hito' ? '' : _rd2E(t.f.unidad || '');
+    return `<div class="rd2s-r ${t.est}"><div class="h"><b>${_rd2E(t.f.tarea_nombre)}</b><strong>${t.ok ? '✓ Cumplida' : t.est === 'no' ? (S.off < 0 ? 'No cumplida' : 'Atrasada') : 'En curso'}</strong></div>
+      <small>${t.f.unidad === 'hito' ? 'Hito' : (t.real == null ? 'Sin reporte' : rdNum(t.real)) + ' de ' + rdNum(t.meta) + ' ' + u + ' · ' + Math.round(t.pct) + '%'}${t.f.reprogramaciones ? ' · reprogramada' + (t.f.reprogramaciones > 1 ? ' ×' + t.f.reprogramaciones : '') + ': ' + _rd2E(t.f.motivo_reprog || '') : ''}</small>
+      <i><u style="width:${t.ok ? 100 : t.pct}%"></u></i></div>`; };
+  ov.innerHTML = `<div class="rd2p-ov"><div class="rd2p"><div class="rd2p-sc">
+    <button type="button" class="x" onclick="rd2SemCerrar()">← Volver</button>
+    <div class="rd2p-sem"><button type="button" class="${S.off === -1 ? 'on' : ''}" onclick="rd2SemOpen(-1)">Semana pasada</button><button type="button" class="${S.off === 0 ? 'on' : ''}" onclick="rd2SemOpen(0)">Esta semana</button></div>
+    <div class="rd2b-big" style="margin-top:14px"><small>Plan vs real · ${rd2PlanRango(S.semana)}</small><h2 style="color:${col || '#fff'}">${R ? (R.n ? R.pct + '%' : '—') : '…'}<em style="color:#fff">${R && R.n ? 'del plan cumplido' : ''}</em></h2></div>
+    ${S.error ? '<p class="rd2b-vac" style="color:#F5A524;opacity:1;margin-top:8px">Sin conexión: no se pudo leer el plan de esa semana.</p>' : ''}
+    ${!R ? '' : !R.n ? `<p class="rd2b-vac" style="margin-top:12px">${S.off < 0 ? 'La semana pasada no tuvo plan.' : 'Esta semana aún no tiene plan.'}</p>` : `
+    <div class="rd2s-k"><div><b>${R.n}</b><small>planificadas</small></div><div class="ok"><b>${R.ok}</b><small>cumplidas</small></div><div class="${R.reprog ? 'am' : ''}"><b>${R.reprog}</b><small>reprogramadas</small></div><div class="${R.fuera ? 'am' : ''}"><b>${R.fuera}</b><small>fuera de plan</small></div></div>
+    ${R.T.slice().sort((a, b) => (a.est === 'no' ? 0 : a.est === 'curso' ? 1 : 2) - (b.est === 'no' ? 0 : b.est === 'curso' ? 1 : 2)).map(fila).join('')}
+    ${Object.keys(R.mot).length ? `<div class="rd2b-lbl">Por qué se reprogramó</div>${Object.entries(R.mot).sort((a, b) => b[1] - a[1]).map(([m, c]) => `<div class="rd2s-m"><span>${_rd2E(m)}</span><b>${c}</b></div>`).join('')}` : ''}`}
+    </div>${R && R.n ? '<div class="rd2p-foot"><button type="button" style="background:#25D366;color:#06301A" onclick="rd2SemShare()">Compartir resumen por WhatsApp</button></div>' : ''}</div></div>`;
+}
+// Control (solo administradores): qué obras que están reportando tienen plan confirmado esta semana.
+let _rd2Ctl = null;   // { off, semana, obras, cargando, error }
+async function rd2CtlOpen(off){
+  off = off || 0;
+  const semana = _rd2Iso(rd2PlanLunes(off));
+  const C = _rd2Ctl = { off, semana, obras:[], cargando:true, error:false }; _rd2Sem = null;
+  rd2CtlOv();
+  try {
+    const d = new Date(); d.setDate(d.getDate() - 14);
+    const [plan, reps] = await Promise.all([
+      sbFetch(`/rest/v1/plan_semanal?semana=eq.${semana}&select=cod_proyecto,tarea_id,unidad,meta,real,fin,confirmado_at,fuera_de_plan,creado_por,reprogramaciones,motivo_reprog,updated_at&limit=5000`),
+      sbFetch(`/rest/v1/v_reportes?fecha_reporte=gte.${_rd2Iso(d)}&es_draft=is.false&select=cod_proyecto,fecha_reporte&order=fecha_reporte.desc&limit=3000`)
+    ]);
+    const nom = {}; document.querySelectorAll('#sel-proyecto option').forEach(o => { if (o.dataset.cod) nom[o.dataset.cod] = { n:o.dataset.nombre || o.dataset.cod, s:o.dataset.supervisor || '' }; });
+    const O = {};
+    const get = cod => O[cod] || (O[cod] = { cod, nombre:(nom[cod] || {}).n || cod, sup:(nom[cod] || {}).s || '', filas:[], ult:'' });
+    (reps || []).forEach(r => { if (!r.cod_proyecto) return; const o = get(r.cod_proyecto); if (!o.ult || r.fecha_reporte > o.ult) o.ult = r.fecha_reporte; });
+    (plan || []).forEach(r => { if (r.cod_proyecto) get(r.cod_proyecto).filas.push(r); });
+    C.obras = Object.values(O).map(o => {
+      const P = o.filas.filter(f => !f.fuera_de_plan), R = rd2SemCalc(o.filas, null, off < 0);
+      const conf = P.length && P.every(f => f.confirmado_at);
+      const quien = (P.find(f => f.creado_por) || {}).creado_por || '';
+      const cuando = P.map(f => f.confirmado_at).filter(Boolean).sort()[0] || '';
+      return { ...o, n:P.length, est:!P.length ? 'sin' : conf ? 'ok' : 'bor', R, quien, cuando };
+    }).sort((a, b) => ({ sin:0, bor:1, ok:2 }[a.est] - { sin:0, bor:1, ok:2 }[b.est]) || a.nombre.localeCompare(b.nombre));
+  } catch(e){ C.error = true; }
+  C.cargando = false;
+  if (_rd2Ctl === C) rd2CtlOv();
+}
+function rd2CtlOv(){
+  const ov = rd2SemOvEl(), C = _rd2Ctl; if (!C){ ov.innerHTML = ''; return; }
+  const ok = C.obras.filter(o => o.est === 'ok').length, n = C.obras.length;
+  const fila = o => { const f = o.cuando ? new Date(o.cuando) : null;
+    return `<div class="rd2s-r ${o.est === 'ok' ? 'ok' : o.est === 'bor' ? 'am' : 'no'}"><div class="h"><b>${_rd2E(o.nombre)}</b><strong>${o.est === 'ok' ? '✓ Confirmado' : o.est === 'bor' ? 'En borrador' : 'Sin plan'}</strong></div>
+      <small>${o.est === 'sin' ? 'Reporta, pero no armó plan' + (o.ult ? ' · último reporte ' + rdFmtFecha(o.ult) : '') : o.n + ' tarea' + (o.n === 1 ? '' : 's') + (f ? ' · confirmado ' + ['dom','lun','mar','mié','jue','vie','sáb'][f.getDay()] + ' ' + f.getDate() : '') + (o.quien ? ' · ' + _rd2E(o.quien.split('@')[0]) : '') + ' · cumplimiento ' + o.R.pct + '%' + (o.R.reprog ? ' · ' + o.R.reprog + ' reprog.' : '')}${o.sup ? ' · ' + _rd2E(o.sup) : ''}</small></div>`; };
+  ov.innerHTML = `<div class="rd2p-ov"><div class="rd2p"><div class="rd2p-sc">
+    <button type="button" class="x" onclick="rd2SemCerrar()">← Volver</button>
+    <div class="rd2p-sem"><button type="button" class="${C.off === -1 ? 'on' : ''}" onclick="rd2CtlOpen(-1)">Semana pasada</button><button type="button" class="${C.off === 0 ? 'on' : ''}" onclick="rd2CtlOpen(0)">Esta semana</button></div>
+    <div class="rd2b-big" style="margin-top:14px"><small>Quién hizo plan · ${rd2PlanRango(C.semana)}</small><h2>${C.cargando ? '…' : ok + ' de ' + n}<em>obras con plan confirmado</em></h2></div>
+    ${C.error ? '<p class="rd2b-vac" style="color:#F5A524;opacity:1;margin-top:8px">Sin conexión: no se pudo leer el control.</p>' : ''}
+    ${C.cargando || C.error ? '' : n ? `<p class="rd2b-vac" style="margin:8px 0 12px">Obras con reporte en los últimos 14 días o con plan esa semana.</p>${C.obras.map(fila).join('')}` : '<p class="rd2b-vac" style="margin-top:12px">Ninguna obra reportó en los últimos 14 días.</p>'}
+    </div></div></div>`;
+}
 // ═══ 2.0 · Hito 6 · CIERRE Y WHATSAPP ═══
 // Al enviar aparece una pantalla de cierre. El PDF se arma solo, en segundo plano, para que el botón
 // «Compartir por WhatsApp» abra la hoja de compartir del celular al instante (el supervisor elige el grupo:
@@ -11086,6 +11225,7 @@ function rd2EnvTexto(){
 }
 function rd2Enviado(ok){
   _rd2Env = { ok, pdf:null };
+  rd2PlanSnap();   // Hito 7: deja en el plan lo hecho en la semana, para el reporte semanal
   rd2EnvOv();
   Promise.resolve().then(() => exportarPDF(true)).then(r => { if (_rd2Env){ _rd2Env.pdf = r || 'err'; rd2EnvOv(); } }).catch(() => { if (_rd2Env){ _rd2Env.pdf = 'err'; rd2EnvOv(); } });
 }
@@ -11339,7 +11479,7 @@ async function rd2PlanLoad(force){
   try {
     const rows = await sbFetch(`/rest/v1/plan_semanal?cod_proyecto=eq.${encodeURIComponent(cod)}&semana=eq.${semana}&order=id`) || [];
     if (rd2Plan !== P) return;
-    P.filas = rows.map(r => ({ tarea_id:r.tarea_id, tarea_nombre:r.tarea_nombre, familia:r.familia, unidad:r.unidad, meta:r.meta, inicio:r.inicio, fin:r.fin, confirmado_at:r.confirmado_at, fuera_de_plan:!!r.fuera_de_plan, base:r.base, fin_original:r.fin_original, motivo_reprog:r.motivo_reprog, reprogramaciones:r.reprogramaciones || 0 }));
+    P.filas = rows.map(r => ({ tarea_id:r.tarea_id, tarea_nombre:r.tarea_nombre, familia:r.familia, unidad:r.unidad, meta:r.meta, inicio:r.inicio, fin:r.fin, confirmado_at:r.confirmado_at, fuera_de_plan:!!r.fuera_de_plan, base:r.base, real:r.real, real_at:r.real_at, fin_original:r.fin_original, motivo_reprog:r.motivo_reprog, reprogramaciones:r.reprogramaciones || 0 }));
     // Cambios hechos sin señal: mandan los de este equipo y se vuelven a subir.
     if (local && local.dirty && Array.isArray(local.filas)){ P.filas = local.filas; P.borrar = local.borrar || []; P.dirty = true; rd2PlanSave(); }
   } catch(e){
@@ -11366,7 +11506,7 @@ async function rd2PlanSave(){
     if (P.filas.length){
       const body = P.filas.map(f => ({ cod_proyecto:P.cod, semana:P.semana, tarea_id:f.tarea_id, tarea_nombre:f.tarea_nombre, familia:f.familia || null, unidad:f.unidad || null,
         meta:(f.meta === '' || f.meta == null) ? null : Number(f.meta), inicio:f.inicio, fin:f.fin, confirmado_at:f.confirmado_at || null, fuera_de_plan:!!f.fuera_de_plan,
-        base:(f.base === '' || f.base == null) ? null : Number(f.base), fin_original:f.fin_original || null, motivo_reprog:f.motivo_reprog || null, reprogramaciones:f.reprogramaciones || 0,
+        base:(f.base === '' || f.base == null) ? null : Number(f.base), real:f.real == null ? null : Number(f.real), real_at:f.real_at || null, fin_original:f.fin_original || null, motivo_reprog:f.motivo_reprog || null, reprogramaciones:f.reprogramaciones || 0,
         creado_por:quien, updated_at:new Date().toISOString() }));
       await sbFetch('/rest/v1/plan_semanal?on_conflict=cod_proyecto,semana,tarea_id', { method:'POST', headers:{ 'Prefer':'resolution=merge-duplicates,return=minimal' }, body:JSON.stringify(body) });
     }
@@ -11498,6 +11638,7 @@ function rd2PlanOv(){
     <div class="rd2p-sc">
       <button type="button" class="x" onclick="rd2PlanClose()">← Volver al reporte</button>
       <div class="rd2p-sem"><button type="button" class="${_rd2PlanOff === 0 ? 'on' : ''}" onclick="rd2PlanSemana(0)">Esta semana</button><button type="button" class="${_rd2PlanOff === 1 ? 'on' : ''}" onclick="rd2PlanSemana(1)">Semana que viene</button></div>
+      <div class="rd2p-lnk"><button type="button" onclick="rd2SemOpen(0)">📊 Semana: plan vs real</button>${rd2EsAdmin() ? '<button type="button" onclick="rd2CtlOpen(0)">👥 Quién hizo plan</button>' : ''}</div>
       <div class="rd2b-big" style="margin-top:14px"><small>Plan de la semana · ${P.semana ? rd2PlanRango(P.semana) : ''}</small><h2>${P.cargando ? '…' : n}<em>tarea${n === 1 ? '' : 's'} planificada${n === 1 ? '' : 's'}</em></h2></div>
       ${P.error ? '<p class="rd2b-vac" style="margin-top:8px;color:#F5A524;opacity:1">Sin conexión: los cambios quedan en este equipo y se suben cuando vuelva la señal.</p>' : ''}
       <button type="button" class="rd2p-add" onclick="_rd2PlanPick=true;_rd2PlanFam=null;_rd2PlanQ='';rd2PlanOv()">＋ Agregar tareas</button>
