@@ -243,6 +243,9 @@
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script>
 (function(){
+  // Reporte Diario 2.0 (en prueba): el interruptor ?rd2=1 / ?rd2=0 también vale al entrar por la plataforma.
+  // El módulo Supervisor lo lee de localStorage (mismo origen que este marco).
+  try { var q2 = new URLSearchParams(location.search).get('rd2'); if (q2 === '1') localStorage.setItem('fp_rd2', '1'); if (q2 === '0') localStorage.removeItem('fp_rd2'); } catch (e) {}
   var chooser  = document.getElementById('chooser');
   var authBox  = document.getElementById('auth-login');
   var stage    = document.getElementById('stage');

@@ -3943,7 +3943,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
     </div>
     <button type="submit" class="btn-login">Ingresar al Cockpit</button>
     <div class="login-error" id="login-error"></div>
-    <div class="login-foot">v2 · Supervisor Operating System</div>
+    <div class="login-foot" onclick="rd2Tap()">v2 · Supervisor Operating System<span class="rd-v2"> · Reporte 2.0 activo</span></div>
   </form>
 </div>
 <script>
@@ -4018,7 +4018,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
   <nav class="nav-tabs" id="nav-tabs">
     <div class="sb-logo">
       <img src="assets/logo-light.png" alt="Grupo Friopacking" onerror="this.src='assets/logo-color.png'">
-      <div class="sb-logo-text">Supervisor · OS</div>
+      <div class="sb-logo-text" onclick="rd2Tap()">Supervisor · OS<span class="rd-v2"> · 2.0</span></div>
     </div>
     <button class="nav-tab active" data-tab="dashboard" onclick="showTab('dashboard')">
       <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>
@@ -5223,6 +5223,17 @@ const RD2 = (() => {
   } catch (e) { return false; }
 })();
 if (RD2) document.documentElement.classList.add('rd2');
+// Interruptor sin escribir la dirección (para la app instalada en el celular, que no deja poner ?rd2=1):
+// 5 toques seguidos sobre «Supervisor · OS» (menú) o sobre el pie de la pantalla de ingreso.
+let _rd2Taps = 0, _rd2TapT = null;
+function rd2Tap(){
+  clearTimeout(_rd2TapT); _rd2TapT = setTimeout(() => { _rd2Taps = 0; }, 2500);
+  if (++_rd2Taps < 5) return;
+  _rd2Taps = 0;
+  try { if (RD2) localStorage.removeItem('fp_rd2'); else localStorage.setItem('fp_rd2', '1'); } catch (e) { return; }
+  alert(RD2 ? 'Reporte Diario 2.0 apagado en este equipo.' : 'Reporte Diario 2.0 encendido en este equipo.');
+  location.reload();
+}
 
 // Hito 2 · cuatro pasos (Gente → Avance → Fotos → Cierre) y franja de novedades.
 // No cambia qué se guarda: solo qué tarjetas se ven en cada momento.

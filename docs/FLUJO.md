@@ -594,7 +594,7 @@ La instancia Contratas no tiene tareas programadas: se conecta en vivo a PMO.
 
 ## Reporte Diario 2.0 (en prueba, detrás de `?rd2=1`)
 
-- Se enciende por equipo con `?rd2=1` y se apaga con `?rd2=0` (queda en `localStorage.fp_rd2`). Sin el interruptor, el reporte es el de siempre.
+- Se enciende por equipo con `?rd2=1` y se apaga con `?rd2=0` (queda en `localStorage.fp_rd2`). Sin el interruptor, el reporte es el de siempre. El interruptor vale tanto en `/app-sup/?rd2=1` como en la entrada de la plataforma (`/?rd2=1`). En la app instalada en el celular, que no deja escribir la dirección, se enciende o apaga con 5 toques seguidos sobre «Supervisor · OS» (menú) o sobre el pie de la pantalla de ingreso; cuando está encendido se lee «2.0» al lado.
 - Hito 1: sin Jornada, «Cargar último» ni «Guardar borrador»; el botón pasa a «Enviar reporte».
 - Hito 2: el reporte se llena en cuatro pasos con color (Gente → Avance → Fotos → Cierre). Restricciones, Visita, Fecha de fin, Valorización (solo si falta la proyección del mes), Planos, Requerimientos y Equipos pasan a una franja de novedades que abre cada tarjeta a pedido. Fotos: un solo grupo, de 1 a 5 por reporte. No cambia qué se guarda ni el modo sin señal.
 - Estilo «tableros de color» (maqueta B, 7-dic-2026): fondo marino, una cosa por pantalla. Avance = familias como botones → lista o búsqueda → una tarea a pantalla completa. Cabecera en una línea con la cuenta regresiva de días para la entrega. Sin el indicador «Reporte llenado».
