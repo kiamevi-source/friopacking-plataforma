@@ -3555,6 +3555,48 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
 .rd2 #rd-pane-cap:not([data-step="cierre"]) .rd2-fin{display:none !important;}
 .rd2 #rd-pane-cap[data-step="cierre"] #rd2-next{display:none !important;}
 .rd2 .rd-pl-list{display:none;}
+/* Avance con color: familias, buscador, tareas reportadas en turquesa */
+.rd2 [data-rd2="avance"] .rd-fam-chip{border:2px solid #9CCBF2;background:#EAF9FF;color:#102267;font-weight:800;}
+.rd2 [data-rd2="avance"] .rd-fam-chip.on{background:#007BDF;border-color:#007BDF;color:#fff;}
+.rd2 [data-rd2="avance"] .rd-fam-chip.on small{color:#fff;}
+.rd2 [data-rd2="avance"] .rd-fam-chip i{background:#39C1AD;color:#102267;}
+.rd2 [data-rd2="avance"] #rd-hito-search{border:2px solid #39C1AD !important;padding:12px 14px !important;font-size:15px !important;background:#fff !important;border-radius:12px !important;}
+.rd2 [data-rd2="avance"] #rd-hito-search:focus{outline:3px solid #BFEDE6;}
+.rd2 [data-rd2="avance"] .rd-fam-h{background:#102267;color:#fff;border-radius:10px;padding:9px 12px;}
+.rd2 [data-rd2="avance"] .rd-fam-h small{color:#BFD9F5;}
+.rd2 [data-rd2="avance"] .rd-fam-all{display:none;}
+.rd2 [data-rd2="avance"] .rd2-rep-h{background:#39C1AD;color:#102267;font-weight:800;font-size:13px;border-radius:10px;padding:9px 12px;margin:4px 0;}
+.rd2 [data-rd2="avance"] .rd2-res-h{color:#102267;font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:12px 2px 2px;}
+.rd2 [data-rd2="avance"] .rd-prog-card{background:#fff;border:1px solid #D5DBEA;border-left:6px solid #9CCBF2;border-radius:12px;}
+.rd2 [data-rd2="avance"] .rd-prog-card .rd-prog-inp{border:2px solid #007BDF;font-weight:800;font-size:16px;color:#102267;border-radius:10px;min-width:84px;}
+.rd2 [data-rd2="avance"] .rd-prog-card.rd2-on{background:#D7F3EF;border-color:#39C1AD;border-left-color:#39C1AD;}
+.rd2 [data-rd2="avance"] .rd-prog-card.rd2-on .rd-prog-name::before{content:"✓ ";color:#0E8F7C;font-weight:900;}
+.rd2 [data-rd2="avance"] .rd-prog-card.rd2-on .rd-prog-inp{border-color:#39C1AD;background:#fff;}
+.rd2 [data-rd2="avance"] #rd-hitos-empty{background:#EAF9FF;border:2px dashed #00CFE8 !important;color:#102267 !important;font-weight:700;font-size:14px !important;padding:22px !important;border-radius:14px !important;}
+/* Valorización: solo el mes en curso; el resto a pedido */
+.rd2 [data-nov="val"] .rd-head-tt p{display:none;}
+.rd2 [data-nov="val"]:not(.rd2-mas) #rd-valg-mount,
+.rd2 [data-nov="val"]:not(.rd2-mas) #rd-val-mount > *:not(.rval-meses):not(.rval-tot):not(.rval-tope):not(button),
+.rd2 [data-nov="val"]:not(.rd2-mas) .rval-mes ~ .rval-mes,
+.rd2 [data-nov="val"]:not(.rd2-mas) .rval-ger{display:none !important;}
+.rd2 [data-nov="val"] #rd-val-mount{margin-top:0 !important;}
+.rd2 #rd2-val-btn{border:none;background:none;color:#007BDF;font-weight:800;font-size:12px;cursor:pointer;padding:0;font-family:inherit;margin-top:10px;}
+/* Evaluación del día: una nota por toque, el detalle a pedido */
+.rd2 [data-rd2="cierre"] .rd-head-tt p{display:none;}
+.rd2-ev{border:1px solid #D5DBEA;border-left:6px solid #9CCBF2;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff;}
+.rd2-ev.ok{border-left-color:#39C1AD;background:#F1FBF9;}
+.rd2-ev-top{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;}
+.rd2-ev-n b{display:block;font-size:14px;color:#102267;}
+.rd2-ev-n small{font-size:11.5px;color:#64748b;}
+.rd2-ev-big{display:inline-flex;gap:6px;}
+.rd2-ev-big button{width:40px;height:40px;border-radius:50%;border:2px solid #9CCBF2;background:#fff;font-weight:800;font-size:15px;color:#102267;cursor:pointer;font-family:inherit;}
+.rd2-ev-big button.tq{background:#39C1AD;border-color:#39C1AD;}
+.rd2-ev-big button.am{background:#F5A524;border-color:#F5A524;}
+.rd2-ev-big button.rj{background:#E5484D;border-color:#E5484D;color:#fff;}
+.rd2-ev-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#64748b;margin-top:6px;}
+.rd2-ev-foot button{border:none;background:none;color:#007BDF;font-weight:800;font-size:12px;cursor:pointer;padding:0;font-family:inherit;}
+.rd2-ev-det{margin-top:8px;border-top:1px dashed #D5DBEA;padding-top:6px;}
+.rd2-ev-h{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#102267;margin:10px 2px 6px;}
 /* Avance compacto: una línea de porcentajes, montos a pedido, filas de tarea delgadas */
 .rd2 [data-rd2="avance"] .rd-head-tt p{display:none;}
 .rd2 [data-rd2="avance"] .rd-plan{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px;}
@@ -4410,6 +4452,7 @@ canvas.curva-canvas{position:absolute;inset:0;width:100%;height:100%;}
           <div class="rd-body">
             <div id="rd-valg-mount"></div>
             <div id="rd-val-mount" style="margin-top:18px;"></div>
+            <button type="button" id="rd2-val-btn" class="rd-v2" onclick="const c=this.closest('.rd-card');c.classList.toggle('rd2-mas');this.textContent=c.classList.contains('rd2-mas')?'Ver menos':'Ver otros meses y cifras de Gerencia'">Ver otros meses y cifras de Gerencia</button>
           </div>
         </div>
 
@@ -10612,6 +10655,10 @@ function renderHitos() {
   }).slice(0, fam ? 400 : 80);
   // Agrupadas por familia, como en Licitaciones
   if (!fam) visibles.sort((a,b) => { const fa = rdFamDe(a.h), fb = rdFamDe(b.h); return fa === fb ? a.i - b.i : (fa==='Hitos'?-1:fb==='Hitos'?1:fa.localeCompare(fb)); });
+  // 2.0: lo ya reportado hoy va primero, en su propio bloque
+  const _rep = h => RD2 && !!h.tocado && !!h.hoy_cant;
+  if (RD2) visibles.sort((a,b) => _rep(b.h) - _rep(a.h));
+  const _nRep = visibles.filter(v => _rep(v.h)).length;
   rdRenderFamChips();
   if (empty){
     if (!total){ empty.style.display='block'; }
@@ -10625,12 +10672,17 @@ function renderHitos() {
   wrap.innerHTML = visibles.map(({h,i})=>{
     const fh = rdFamDe(h);
     let cab = '';
+    if (_rep(h)){
+      const prim = visibles.findIndex(v => _rep(v.h)) === visibles.findIndex(v => v.i === i);
+      return (prim ? `<div class="rd2-rep-h">✓ Reportado hoy · ${_nRep} tarea${_nRep===1?'':'s'}</div>` : '') + rdHitoCardHTML(h, i, cuentan);
+    }
+    if (RD2 && _nRep && _famPrev === null && visibles.findIndex(v => !_rep(v.h)) === visibles.findIndex(v => v.i === i)) cab = `<div class="rd2-res-h">${q ? 'Resultados de la búsqueda' : 'Más tareas'}</div>`;
     if (!h.manual && fh !== _famPrev && (visibles.length > 1 || fam)){
       // Marcar toda la familia como hecha hoy de un toque (Kiara, 23-oct-2026)
       const k = rdFamOrden.indexOf(fh);
       const deFam = rdHitos.filter(x => !x.manual && rdFamDe(x) === fh);
       const todas = deFam.length && deFam.every(x => x.hoy);
-      cab = `<div class="rd-fam-h"><span>${String(fh).replace(/</g,'&lt;')} <small>${deFam.length} tarea${deFam.length===1?'':'s'}</small></span>`
+      cab += `<div class="rd-fam-h"><span>${String(fh).replace(/</g,'&lt;')} <small>${deFam.length} tarea${deFam.length===1?'':'s'}</small></span>`
           + (k >= 0 ? `<button type="button" class="rd-fam-all${todas?' on':''}" onclick="rdFamTodasHoy(rdFamOrden[${k}])">${todas?'✓ Todas hechas hoy · desmarcar':'✓ Marcar todas como hechas hoy'}</button>` : '')
           + `</div>`;
     }
@@ -10679,7 +10731,7 @@ function rdHitoCardHTML(h, i, cuentan){
                 : (h.ct && h.ct.contratista ? `<span class="rd-hito-tag lic${h.ct.sugerida?'':' ok'}">${h.ct.sugerida?'Contrata sugerida':'Contrata'} · ${esc(h.ct.contratista)}</span>` : '');
       const precio = h.cu > 0 ? ` · <span class="rd-u-precio">${rdMoney(h.cu,2)}/${esc(h.unidad)}</span>` : '';
       const peso = (!esTitulo && h.costo > 0) ? ` · pesa ${rdMoney(h.costo)}` : '';
-      return `<div class="rd-prog-card unid${esTitulo?' titulo':''}">
+      return `<div class="rd-prog-card unid${esTitulo?' titulo':''}${RD2 && h.tocado && h.hoy_cant ? ' rd2-on' : ''}">
       <div class="rd-prog-name">${lic}${esc(h.nombre)}${tag}
         <small>${rdNum(h.cant_total)} ${esc(h.unidad)}${precio}${peso}</small>
         <small id="rd-hito-acum-${i}">${rdHitoAcumTxt(h)}</small>
@@ -10691,7 +10743,7 @@ function rdHitoCardHTML(h, i, cuentan){
       <div class="rd-prog-track"><div class="rd-prog-fill" id="rd-hito-fill-${i}" style="width:${Math.min(100,h.pct_nuevo||0)}%"></div></div>
       <div class="rd-prog-pct rd-u-in">${rdModoPartida
         ? `<label>A la fecha</label><input class="rd-prog-inp" type="number" step="any" value="${h.tocado ? Math.max(0,(h.cant_actual||0)+(h.hoy_cant||0)) : ''}" placeholder="${rdNum(h.cant_actual)}" oninput="rdHitoCant(${i},this.value)">`
-        : `<label>Hoy</label><input class="rd-prog-inp" type="number" step="any" value="${h.hoy_cant||''}" placeholder="0" oninput="rdHitoCant(${i},this.value)">`}<span>${esc(h.unidad)}</span></div>
+        : `<label>Hoy</label><input class="rd-prog-inp" type="number" step="any" value="${h.hoy_cant||''}" placeholder="0" oninput="rdHitoCant(${i},this.value)" onchange="rd2HitoListo()">`}<span>${esc(h.unidad)}</span></div>
     </div>`;
     }
     return `<div class="rd-prog-card${esTitulo?' titulo':''}">
@@ -10917,7 +10969,20 @@ function rdHitoCant(i, val){
   rdHitoRecalc(h);
   const f = document.getElementById('rd-hito-fill-'+i); if (f) f.style.width = Math.min(100, h.pct_nuevo) + '%';
   const a = document.getElementById('rd-hito-acum-'+i); if (a) a.innerHTML = rdHitoAcumTxt(h);
+  if (RD2 && f){ const c = f.closest('.rd-prog-card'); if (c) c.classList.toggle('rd2-on', !!h.hoy_cant); }
   recalcAvanceGlobal();
+}
+// 2.0: al terminar de escribir el metrado de una tarea buscada, la búsqueda se limpia
+// y quedan a la vista solo las tareas reportadas. Si el supervisor pasó a otro casillero, no se toca.
+function rd2HitoListo(){
+  if (!RD2) return;
+  setTimeout(() => {
+    const ae = document.activeElement;
+    if (ae && ae.classList && ae.classList.contains('rd-prog-inp') && ae.closest('#rd-hitos-list')) return;
+    if (ae && ae.id === 'rd-hito-search') return;
+    if (_hitoFilter){ _hitoFilter = ''; const s = document.getElementById('rd-hito-search'); if (s) s.value = ''; }
+    renderHitos();
+  }, 200);
 }
 // FUENTE ÚNICA del "% Avance Real" (decisión de Kiara, 18-ago-2026): el promedio
 // de las tareas del cronograma. Antes lo escribían DOS funciones — especialidades
@@ -15805,11 +15870,43 @@ function rdEvalRender(){
       ${RD_EVAL_CT.map(k => fila(k.lbl, stars('ct', qi, k.k, (rdEval.contratas[c.n]||{})[k.k]))).join('')}</div>`;
   }).join('') : `<p class="rd-ev-empty">Asigna la contrata de cada frente en «Contratas y avance por especialidad» para evaluarla aquí.</p>`;
   html += '</div>';
+  if (RD2){
+    // 2.0: una nota general por toque (pone los 4 criterios); «Ajustar por criterio» abre el detalle.
+    const col = v => v >= 4 ? 'tq' : v === 3 ? 'am' : v > 0 ? 'rj' : '';
+    const blk = (key, titulo, sub, tipo, qi, o, crit, extra) => {
+      const pr = rdProm(o, crit), vals = crit.map(c => Number(o && o[c.k]) || 0);
+      const sel = vals.every(x => x === vals[0]) ? vals[0] : (pr != null ? Math.round(pr) : 0);
+      const open = !!_rd2EvOpen[key], parcial = pr == null && vals.some(x => x > 0);
+      return `<div class="rd2-ev${pr != null ? ' ok' : ''}">
+        <div class="rd2-ev-top"><div class="rd2-ev-n"><b>${titulo}</b>${sub ? `<small>${sub}</small>` : ''}</div>
+          <span class="rd2-ev-big">${[1,2,3,4,5].map(n => `<button type="button" class="${n <= sel ? col(sel) : ''}" onclick="rd2EvalAll('${tipo}',${qi},${n})">${n}</button>`).join('')}</span></div>
+        <div class="rd2-ev-foot"><span>${pr != null ? '✓ Nota ' + pr.toFixed(1) : parcial ? 'Faltan criterios por calificar' : 'Toca una nota de 1 a 5'}</span><button type="button" onclick="rd2EvalTog('${key}')">${open ? 'Ocultar detalle' : 'Ajustar por criterio'}</button></div>
+        ${open ? `<div class="rd2-ev-det">${extra || ''}${crit.map(c => fila(c.lbl, stars(tipo, tipo === 'ssoma' ? null : qi, c.k, (o || {})[c.k]))).join('')}</div>` : ''}
+      </div>`;
+    };
+    html = blk('ssoma', 'SSOMA', '', 'ssoma', -1, rdEval.ssoma.notas, RD_EVAL_SSOMA,
+        `<div class="rd-ev-in"><input placeholder="Nombre del facilitador SSOMA" value="${rdEsc2(rdEval.ssoma.facilitador_nombre||'')}" oninput="rdEvalTxt('facilitador_nombre',this.value)">
+         <input type="number" min="0" max="24" step="0.5" placeholder="Horas en campo" value="${rdEsc2(rdEval.ssoma.horas||'')}" oninput="rdEvalTxt('horas',this.value)"></div>`)
+      + (cts.length ? `<div class="rd2-ev-h">Contratas en obra hoy · ${cts.length}</div>` + cts.map((c, qi) => blk('c' + qi, rdEsc2(c.n), rdEsc2(c.esp || ''), 'ct', qi, rdEval.contratas[c.n], RD_EVAL_CT, '')).join('')
+                    : `<p class="rd-ev-empty">Asigna la contrata de cada frente en el paso Gente para evaluarla aquí.</p>`);
+  }
   m.innerHTML = html;
   const b = document.getElementById('rd-eval-badge');
   if (b){ const ps = [pS, ...cts.map(c => rdProm(rdEval.contratas[c.n], RD_EVAL_CT))].filter(x => x != null);
     b.textContent = rdEvalCompleta() ? 'Completo' : `${ps.length}/${1 + cts.length}`; }
   if (typeof rdUpdateRing === 'function') rdUpdateRing();
+}
+let _rd2EvOpen = {};
+function rd2EvalTog(key){ _rd2EvOpen[key] = !_rd2EvOpen[key]; rdEvalRender(); }
+function rd2EvalAll(tipo, qi, v){
+  const crit = tipo === 'ssoma' ? RD_EVAL_SSOMA : RD_EVAL_CT;
+  let o;
+  if (tipo === 'ssoma') o = rdEval.ssoma.notas;
+  else { const c = rdEvalContratas()[qi]; if (!c) return; o = rdEval.contratas[c.n] = rdEval.contratas[c.n] || {}; }
+  const igual = crit.every(c => o[c.k] === v);
+  crit.forEach(c => { o[c.k] = igual ? 0 : v; });
+  rdEvalRender();
+  if (typeof scheduleAutosave === 'function') scheduleAutosave();
 }
 function rdEvalPayload(){
   const cts = rdEvalContratas();
